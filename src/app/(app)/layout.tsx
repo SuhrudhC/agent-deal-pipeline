@@ -42,7 +42,10 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="app">
       <header className="bar">
-        <Link href={isAgent ? "/today" : "/team"} className="wordmark">
+        <Link href="/" className="wordmark home" aria-label="Slipmat, home">
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+            <path d="M3 9 10 3l7 6v8H3z" />
+          </svg>
           Slipmat
         </Link>
         <Tabs

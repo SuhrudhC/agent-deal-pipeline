@@ -15,6 +15,26 @@
   color: var(--chalk);
   background: var(--deep);
 }
+.home {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-left: -0.625rem;
+  padding: 0 0.625rem;
+  border-radius: var(--radius);
+  transition: background-color 140ms ease-out;
+}
+.home:hover {
+  background: var(--deep-raise);
+}
+.home path {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
 .tabs {
   display: flex;
   gap: 0.25rem;

@@ -127,6 +127,16 @@ test("the guide says what to do, and stays closed once closed", async ({ page })
   await expect(page.getByRole("heading", { name: "Start at the top" })).toHaveCount(0);
 });
 
+test("the logo goes home, and the same copy is still there on the way back", async ({ page }) => {
+  await open(page, "Daniel");
+  await page.getByLabel("Title clearance", { exact: true }).first().click();
+  await expect(page.getByText("1 of 15 done")).toBeVisible();
+  await page.getByRole("link", { name: "Slipmat, home" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Never lose a deal to silence.");
+  await page.getByRole("button", { name: "Open as Daniel" }).first().click();
+  await expect(page.getByText("1 of 15 done")).toBeVisible();
+});
+
 test("a visitor cannot see another visitor's changes", async ({ page, browser }) => {
   await open(page, "Daniel");
   await page.goto("/deal/P002");

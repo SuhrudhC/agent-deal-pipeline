@@ -79,7 +79,7 @@ To deploy: `vercel link`, `vercel integration add neon`, `vercel deploy --prod`.
 ```bash
 npm test                                          # rules, database, seed data
 npx playwright install chromium --only-shell      # once
-npm run test:e2e                                  # nine flows, desktop and phone, and the 3D scene
+npm run test:e2e                                  # ten flows, desktop and phone, and the 3D scene
 ```
 
 - **Rules:** every stage gate, quiet limit, ranking and undo. Most were written by an agent that saw the plan and not the code.
