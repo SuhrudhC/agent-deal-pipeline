@@ -1,4 +1,4 @@
-import { addDays, type Day } from "./calendar";
+import { addDays, daysBetween, type Day } from "./calendar";
 import type { ContractItem, ContractItemKind, DealFacts, NextStep } from "./deal";
 import { isLive } from "./stages";
 import type { MoveRequest } from "./transitions";
@@ -77,7 +77,7 @@ function applyEvent(deal: DealFacts, event: DealEvent): DealFacts {
     case "offer_revised":
       return { ...deal, offerPrice: event.offerPrice };
     case "closing_changed":
-      return { ...deal, closingOn: event.closingOn };
+      return moveClosing(deal, event.closingOn, event.on);
     case "contract_item_set": {
       const { kind, due, done } = event;
       const others = deal.contractItems.filter((item) => item.kind !== kind);
@@ -145,9 +145,38 @@ function applyMove(deal: DealFacts, event: Extract<DealEvent, { type: "moved" }>
   if (event.to === "closed") return { ...moved, nextStep: null };
 
   const planned = event.nextStep ? planNext(moved, event.nextStep) : moved;
-  const reopened = deal.stage === "fell_apart" ? { ...planned, reopenedOn: event.on } : planned;
+  const reopened = deal.stage === "fell_apart" ? startAfresh(planned, event.on) : planned;
   if (event.to !== "under_contract" || !reopened.closingOn) return reopened;
   return { ...reopened, contractItems: suggestedItems(event.on, reopened.closingOn) };
+}
+
+/** A reopened deal is not blamed for silence, misses or pushes from before it fell apart. */
+function startAfresh(deal: DealFacts, on: Day): DealFacts {
+  return {
+    ...deal,
+    reopenedOn: on,
+    missedInARow: 0,
+    pushesSinceContact: 0,
+    waitedSinceContact: deal.nextStep?.waiting === true,
+  };
+}
+
+const SET_BY_CLOSING: readonly ContractItemKind[] = ["title_clear", "buyer_confirmed"];
+
+/** Dates counted back from closing move with it. Nothing planned is left stranded after it. */
+function moveClosing(deal: DealFacts, closingOn: Day, on: Day): DealFacts {
+  const shift = deal.closingOn === null ? 0 : daysBetween(deal.closingOn, closingOn);
+  const { nextStep } = deal;
+  return {
+    ...deal,
+    closingOn,
+    nextStep: nextStep && nextStep.due > closingOn ? { ...nextStep, due: closingOn } : nextStep,
+    contractItems: deal.contractItems.map((item) => {
+      if (item.done || !SET_BY_CLOSING.includes(item.kind)) return item;
+      const due = addDays(item.due, shift);
+      return { ...item, due: due < on ? on : due };
+    }),
+  };
 }
 
 /** Starting dates for a new contract. Suggestions only: Daniel corrects them to match the paper. */

@@ -63,6 +63,15 @@ One row per deal, showing its top reason and "+1 more". In rank order:
 
 Under contract carries four dated items (earnest money, inspection end, title clear, investor buyer confirmed) and the closing date. The app suggests the dates; Daniel corrects them.
 
+**Settled details** (raised by the independent test writer):
+
+- A next step due today still counts as ahead. A wait or a keep covers its last day.
+- When closing moves, unfinished title and buyer dates move with it. Earnest money and inspection do not, because the contract fixes them. A next step left after the new closing is pulled back to it.
+- Reopening clears old misses, pushes and waits.
+- Setting a later step while logging a touch or moving stage is not a push.
+- A deal can be kept more than once, each time with a reason that stays in the history.
+- Undo can be repeated, one step at a time, back to the deal's creation.
+
 ## Daniel
 
 Opens on the list, not the scene. First 5 rows, then "after that". Each row is handled in place: tap to call, outcome, suggested next date. Then closings this week. Then all deals by stage, with search and chips (needs attention, closing this week, stage). A quick lead form: seller, phone, address.

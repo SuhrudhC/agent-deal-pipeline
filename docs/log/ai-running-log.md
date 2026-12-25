@@ -19,3 +19,4 @@ Raw notes kept as the build happens. The one-page AI_LOG.md is distilled from th
 - **Mistake caught, by the AI on its own draft:** the undo event used `seq` for both its own number and the event it undoes, so an undo would have cancelled itself. Split into `seq` and `target`.
 - **Check on the checks:** the seed tests passed first time, so two stories were broken on purpose (a missing offer price, a late item made not late). The tests caught both. Restored.
 - **Independence:** rule tests are written by an agent that sees the plan and the type names, never the rule code.
+- **Bug caught, by the independent test writer:** 244 tests from the plan, 243 passed. The failure was real: bringing a closing date forward left the next step dated after it. It also listed 17 places where the plan was vague. The ones that mattered are now under "Settled details" in PLAN.md.
