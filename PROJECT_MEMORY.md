@@ -99,4 +99,5 @@ Node 24, Vercel CLI logged in, `gh` logged in, no LLM key in the environment.
 - three is pinned to 0.187 because `postprocessing` needs it below 0.188.
 - 2026-12-25: second neutral round: 84/100, up from 63. Its product, code and design findings are fixed, not re-graded. Browser tests now run the daily flows without 3D, plus one test of the 3D desk.
 - 2026-12-25: owner's review of the desk: good looking, but unclear what to do and what the app is for. Asked to merge it with cerebrium.ai (hold the background and it moves), using three.js and anime.js, with more motion on scroll and much more clarity. Rebuilt: `src/scene` (strips), `src/landing`, `src/styles`. Rules of the new design are in DESIGN.md. `src/desk` is gone (git history has it).
-- **Next:** only the owner's items, listed above.
+- 2026-12-25: AI drafts on with Flint. Decision log redrafted. The owner's "without AI" answers are in AI_LOG.md. The demo is recorded from the live site by `submission/video/record.mjs` (not in git). The owner records camera and voice at localhost:3300 (`studio.mjs`), then `finish.mjs` joins them.
+- **Next:** the owner's recording, the ChatGPT share link (AI_LOG.md), the video link (README.md), repo access for reviewers, a last history export, submit.
