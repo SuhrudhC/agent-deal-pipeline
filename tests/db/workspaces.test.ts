@@ -4,7 +4,14 @@ import type { Db } from "@/db/client";
 import { openLocalDb } from "@/db/local";
 import { recordAction } from "@/db/record";
 import { deals, workspaces } from "@/db/schema";
-import { createWorkspace, findWorkspace, loadDeals, resetWorkspace } from "@/db/workspaces";
+import {
+  addLead,
+  claimDraft,
+  createWorkspace,
+  findWorkspace,
+  loadDeals,
+  resetWorkspace,
+} from "@/db/workspaces";
 import { replay } from "@/domain/events";
 
 const NOW = new Date("2026-12-28T15:00:00Z");
@@ -16,7 +23,7 @@ beforeAll(async () => {
 
 describe("a visitor's workspace", () => {
   it("starts with every deal, each row equal to its replayed history", async () => {
-    const workspace = (await createWorkspace(db, NOW))!;
+    const workspace = await createWorkspace(db, NOW);
     const loaded = await loadDeals(db, workspace.id);
     expect(loaded.length).toBe(61);
     for (const deal of loaded) expect(deal.facts).toEqual(replay(deal.events));
@@ -25,8 +32,8 @@ describe("a visitor's workspace", () => {
   });
 
   it("is separate from everyone else's, and reset only touches its own", async () => {
-    const mine = (await createWorkspace(db, NOW))!;
-    const theirs = (await createWorkspace(db, NOW))!;
+    const mine = await createWorkspace(db, NOW);
+    const theirs = await createWorkspace(db, NOW);
     const change = { dealId: "P001", version: 7, actor: "agent", today: TODAY, action: { type: "noted", text: "Hi" } } as const;
     await recordAction(db, { ...change, workspaceId: mine.id, actionId: "a" });
     await recordAction(db, { ...change, workspaceId: theirs.id, actionId: "a" });
@@ -37,15 +44,34 @@ describe("a visitor's workspace", () => {
   });
 
   it("is found only by its exact token", async () => {
-    const workspace = (await createWorkspace(db, NOW))!;
+    const workspace = await createWorkspace(db, NOW);
     expect((await findWorkspace(db, workspace.token))?.id).toBe(workspace.id);
     expect(await findWorkspace(db, workspace.id)).toBeNull();
   });
 
   it("is cleaned up after 30 idle days", async () => {
-    const old = (await createWorkspace(db, new Date("2026-11-01T15:00:00Z")))!;
+    const old = await createWorkspace(db, new Date("2026-11-01T15:00:00Z"));
     await createWorkspace(db, NOW);
     expect(await db.select().from(workspaces).where(eq(workspaces.id, old.id))).toEqual([]);
     expect(await db.select().from(deals).where(eq(deals.workspaceId, old.id))).toEqual([]);
+  });
+});
+
+describe("limits on a public demo", () => {
+  it("adds a lead once even if the form is sent twice", async () => {
+    const { id: workspaceId } = await createWorkspace(db, NOW);
+    const lead = { workspaceId, agent: "daniel", seller: "New Person", phone: "555-0199", address: "9 New St", askingPrice: 0, actionId: "lead-1", today: TODAY } as const;
+    await addLead(db, lead);
+    await addLead(db, lead);
+    const added = (await loadDeals(db, workspaceId)).filter((deal) => deal.seller === "New Person");
+    expect(added).toHaveLength(1);
+    expect(added[0]?.facts).toEqual(replay(added[0]!.events));
+  });
+
+  it("stops AI drafts at the daily limit and starts again the next day", async () => {
+    const { id } = await createWorkspace(db, NOW);
+    for (let used = 0; used < 20; used++) expect(await claimDraft(db, id, TODAY)).toBe(true);
+    expect(await claimDraft(db, id, TODAY)).toBe(false);
+    expect(await claimDraft(db, id, "2026-12-29")).toBe(true);
   });
 });

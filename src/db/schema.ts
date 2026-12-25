@@ -22,6 +22,9 @@ export const workspaces = pgTable(
     token: text("token").notNull().unique(),
     seededOn: date("seeded_on", { mode: "string" }).notNull(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    /** AI drafts asked for on `draftsOn`. Keeps a public page from running up a bill. */
+    draftsOn: date("drafts_on", { mode: "string" }),
+    draftCount: integer("draft_count").notNull().default(0),
   },
   (table) => [index("workspaces_last_seen").on(table.lastSeenAt)],
 );

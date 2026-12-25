@@ -1,5 +1,5 @@
 {
-  "id": "2c1eeaf8-1374-4128-ae9e-2408cf71611a",
+  "id": "b7b0ea99-1c70-4592-b575-ebbe419974cf",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -229,6 +229,19 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "drafts_on": {
+          "name": "drafts_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "draft_count": {
+          "name": "draft_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
         }
       },
       "indexes": {

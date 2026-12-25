@@ -1,5 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
 import { actionProblems, type Problems } from "@/domain/actions";
+import type { AgentId } from "@/domain/agents";
 import type { Day } from "@/domain/calendar";
 import type { DealFacts } from "@/domain/deal";
 import { replay, type Actor, type DealAction, type DealEvent } from "@/domain/events";
@@ -15,6 +16,8 @@ export interface RecordRequest {
   version: number;
   action: DealAction;
   actor: Actor;
+  /** Set when the person may only change their own deals. */
+  ownedBy?: AgentId;
   today: Day;
 }
 
@@ -27,7 +30,11 @@ export type RecordResult =
 /** The only way a deal changes: lock it, check the rules, append the event, update the row. */
 export function recordAction(db: Db, request: RecordRequest): Promise<RecordResult> {
   const { workspaceId, dealId, actionId, action, actor, today } = request;
-  const thisDeal = and(eq(deals.workspaceId, workspaceId), eq(deals.id, dealId));
+  const thisDeal = and(
+    eq(deals.workspaceId, workspaceId),
+    eq(deals.id, dealId),
+    request.ownedBy ? eq(deals.agent, request.ownedBy) : undefined,
+  );
 
   return db.transaction(async (tx): Promise<RecordResult> => {
     const [deal] = await tx.select().from(deals).where(thisDeal).for("update");

@@ -31,6 +31,8 @@ CREATE TABLE "workspaces" (
 	"token" text NOT NULL,
 	"seeded_on" date NOT NULL,
 	"last_seen_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"drafts_on" date,
+	"draft_count" integer DEFAULT 0 NOT NULL,
 	CONSTRAINT "workspaces_token_unique" UNIQUE("token")
 );
 --> statement-breakpoint

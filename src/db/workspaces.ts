@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { asc, count, eq, inArray, lt } from "drizzle-orm";
+import { and, asc, count, eq, inArray, lt, sql, sum } from "drizzle-orm";
+import type { AgentId } from "@/domain/agents";
 import { addDays, centralDay, type Day } from "@/domain/calendar";
 import { replay, type DealEvent } from "@/domain/events";
 import { seedDeals } from "@/seed/deals";
@@ -13,24 +14,23 @@ const MAX_WORKSPACES = 1500;
 export type Workspace = typeof workspaces.$inferSelect;
 export type DealRow = typeof deals.$inferSelect & { events: DealEvent[] };
 
-/** Makes a visitor their own seeded copy of the demo. Null when the demo is full. */
-export async function createWorkspace(db: Db, now: Date): Promise<Workspace | null> {
-  await removeIdle(db, now);
-  const [total] = await db.select({ value: count() }).from(workspaces);
-  if ((total?.value ?? 0) >= MAX_WORKSPACES) return null;
+/** Makes a visitor their own seeded copy of the demo. */
+export async function createWorkspace(db: Db, now: Date): Promise<Workspace> {
+  await makeRoom(db, now);
 
   const today = centralDay(now);
-  const workspace: Workspace = {
+  const workspace = {
     id: randomUUID(),
     token: randomBytes(24).toString("base64url"),
     seededOn: today,
     lastSeenAt: now,
   };
-  await db.transaction(async (tx) => {
-    await tx.insert(workspaces).values(workspace);
+  const saved = await db.transaction(async (tx) => {
+    const [row] = await tx.insert(workspaces).values(workspace).returning();
     await insertSeed(tx, workspace.id, today);
+    return row!;
   });
-  return workspace;
+  return saved;
 }
 
 /** Puts the demo back to its starting state, dated from today. */
@@ -69,6 +69,74 @@ export async function loadDeals(db: Db, workspaceId: string): Promise<DealRow[]>
   }));
 }
 
+const MAX_DEALS = 150;
+
+/** Adds a lead that somebody still has to call. Returns null when the workspace is full. */
+export async function addLead(
+  db: Db,
+  lead: {
+    workspaceId: string;
+    agent: AgentId;
+    seller: string;
+    phone: string;
+    address: string;
+    askingPrice: number;
+    actionId: string;
+    today: Day;
+  },
+): Promise<string | null> {
+  const { workspaceId, askingPrice, actionId, today, ...person } = lead;
+  const id = `N-${actionId}`;
+  const created: DealEvent = {
+    type: "created",
+    seq: 1,
+    on: today,
+    actor: "agent",
+    askingPrice,
+    nextStep: { what: "First call", due: today },
+  };
+  return db.transaction(async (tx) => {
+    const [total] = await tx
+      .select({ value: count() })
+      .from(deals)
+      .where(eq(deals.workspaceId, workspaceId));
+    if ((total?.value ?? 0) >= MAX_DEALS) return null;
+    const row = { ...person, workspaceId, id, city: "", state: "", facts: replay([created]), version: 1 };
+    const added = await tx.insert(deals).values(row).onConflictDoNothing().returning({ id: deals.id });
+    if (added.length > 0) {
+      await tx.insert(dealEvents).values({ workspaceId, dealId: id, seq: 1, event: created, actionId });
+    }
+    return id;
+  });
+}
+
+const DRAFTS_PER_WORKSPACE = 20;
+const DRAFTS_PER_DAY = 500;
+
+/** Counts one AI draft against today's limits. False when either limit is used up. */
+export async function claimDraft(db: Db, workspaceId: string, today: Day): Promise<boolean> {
+  const [used] = await db
+    .select({ value: sum(workspaces.draftCount) })
+    .from(workspaces)
+    .where(eq(workspaces.draftsOn, today));
+  if (Number(used?.value ?? 0) >= DRAFTS_PER_DAY) return false;
+  const isToday = sql`${workspaces.draftsOn} = ${today}`;
+  const claimed = await db
+    .update(workspaces)
+    .set({
+      draftsOn: today,
+      draftCount: sql`case when ${isToday} then ${workspaces.draftCount} + 1 else 1 end`,
+    })
+    .where(
+      and(
+        eq(workspaces.id, workspaceId),
+        sql`(${workspaces.draftsOn} is distinct from ${today} or ${workspaces.draftCount} < ${DRAFTS_PER_WORKSPACE})`,
+      ),
+    )
+    .returning({ id: workspaces.id });
+  return claimed.length > 0;
+}
+
 async function insertSeed(db: Db, workspaceId: string, today: Day): Promise<void> {
   const seeded = seedDeals(today);
   await db.insert(deals).values(
@@ -92,13 +160,17 @@ async function insertSeed(db: Db, workspaceId: string, today: Day): Promise<void
   );
 }
 
-async function removeIdle(db: Db, now: Date): Promise<void> {
+/** Drops a few idle workspaces, and the longest-unused ones if the demo is full. */
+async function makeRoom(db: Db, now: Date): Promise<void> {
   const cutoff = new Date(`${addDays(centralDay(now), -IDLE_DAYS)}T00:00:00Z`);
-  const idle = await db
+  const [total] = await db.select({ value: count() }).from(workspaces);
+  const full = (total?.value ?? 0) >= MAX_WORKSPACES;
+  const spare = await db
     .select({ id: workspaces.id })
     .from(workspaces)
-    .where(lt(workspaces.lastSeenAt, cutoff))
+    .where(full ? undefined : lt(workspaces.lastSeenAt, cutoff))
+    .orderBy(asc(workspaces.lastSeenAt))
     .limit(CLEANUP_BATCH);
-  if (idle.length === 0) return;
-  await db.delete(workspaces).where(inArray(workspaces.id, idle.map((row) => row.id)));
+  if (spare.length === 0) return;
+  await db.delete(workspaces).where(inArray(workspaces.id, spare.map((row) => row.id)));
 }
