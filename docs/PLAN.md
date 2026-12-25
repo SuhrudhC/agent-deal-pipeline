@@ -1,6 +1,6 @@
-# Plan, draft 2
+# Plan, draft 3
 
-Draft 1 is in `docs/log/plans/`. What the reviewers changed is in `docs/log/plan-review-1.md`.
+Earlier drafts are in `docs/log/plans/`. What reviewers changed is in `docs/log/plan-review-1.md` and `plan-review-2.md`.
 
 ## The insight
 
@@ -29,32 +29,39 @@ Quiet limits count Monday to Saturday. Stage limits and contract dates count cal
 - **Forward:** to any later live stage, if everything needed by the skipped stages is filled in. Closed only from Under contract.
 - **Backward:** to any earlier live stage, reason required.
 - **Fell apart:** from any live stage, reason required, optional "check back on" date that resurfaces it.
-- **Reopen:** to the stage it left, needs a next step, plus a new closing date if under contract.
-- **Closed:** can be undone for mis-taps, back to Under contract.
+- **Reopen:** to the stage it left, needs a next step, plus a new closing date if under contract. "Asked us not to contact" reopens only if they contacted us.
+- **Closing passed:** Daniel closes it, changes the closing date with a reason, or ends it.
+- **Undo:** the latest action on a deal can be undone by whoever did it. Undo is itself an event that voids the earlier one. Voided events count in no clock and no statistic.
 - Revised offers are recorded inside Negotiating without a stage move.
 
 ## Touches
 
-Every call, text, email or visit is logged as **Reached**, **No answer** or **They contacted us**. Only the first and last reset the quiet clock.
+Every call, text, email or visit is logged as **Reached**, **No answer** or **They contacted us**. Only the first and last reset the quiet clock. Logging a touch always sets the next step in the same action. A new lead starts with "First call", due today.
+
+Quiet days count from the latest of last contact, creation and reopening. The deal is flagged when the count goes past the limit. Moving stage or reopening restarts the stage clock.
 
 ## Attention
 
 One row per deal, showing its top reason and "+1 more". In rank order:
 
 1. **Closing passed**, or a **contract item late**
-2. **New, not called**: a lead nobody has tried yet, flagged the same day
-3. **Overdue**: next step date is in the past
-4. **Not answering**: three tries in a row without reaching them
-5. **Kept pushing**: next step pushed three times without contact
-6. **Quiet**: past the limit. A next step still ahead buys up to twice the limit, no more
-7. **Closing soon**: within 3 days, or a contract item due within 2
-8. **Due today**
-9. **Stuck**: past the stage limit. Daniel moves it, ends it, or keeps it 5 more days with a reason
-10. **Check back**: a fell-apart deal whose date has arrived
+2. **Closing now**: today or tomorrow
+3. **New, not called**: a lead nobody has tried yet, flagged the same day
+4. **Overdue**: next step date is in the past
+5. **Priya asked** something and has no answer yet
+6. **Not answering**: three tries in a row without reaching them
+7. **Kept pushing**: next step moved later three times without contact
+8. **Quiet**: past the limit. A next step still ahead buys up to twice the limit, no more
+9. **Closing soon**: within 3 days, or a contract item due within 2
+10. **Due today**
+11. **Stuck**: past the stage limit. Daniel moves it, ends it, or keeps it up to 5 more days with a reason
+12. **Check back**: a fell-apart deal whose date has arrived
 
-"Waiting on seller until [date]" pauses Quiet, 7 days at most. A next step cannot be dated after closing.
+**Handled today:** a row leaves the morning list once a touch is logged today and the next step is after today. It moves to "Handled today" and Priya still sees its flag. If it is still past a limit tomorrow, it comes back. A passed closing or late contract item does not leave until it is fixed.
 
-Under contract carries four dated items (earnest money, inspection end, title clear, investor buyer confirmed), the closing date, and an optional "Blocked by".
+**Waiting on the seller** is a kind of next step. It pauses Quiet, runs 7 calendar days at most, and is allowed once per contact. When it ends, the full silence counts. No next step can be dated after a closing that is still ahead.
+
+Under contract carries four dated items (earnest money, inspection end, title clear, investor buyer confirmed) and the closing date. The app suggests the dates; Daniel corrects them.
 
 ## Daniel
 
@@ -62,25 +69,25 @@ Opens on the list, not the scene. First 5 rows, then "after that". Each row is h
 
 ## Priya
 
-A plain-language answer first. Then counts and value by stage, where deals are stuck and why, closings this week and at risk, flagged deals untouched for 3+ days, load per agent, conversion and average days in stage with sample sizes.
+A plain-language answer first. Then counts and value by stage, where deals are stuck and why, closings this week and at risk, deals flagged for 3+ days with no action, live deals per agent, conversion and average days in stage with sample sizes.
 
-She sees everyone's deals and cannot move them. She can leave one open question per deal, which lands in the agent's morning, and reassign with a reason, which gives the new agent "Introduce yourself" due next day. Neither resets the quiet clock. Daniel can see what she sees.
+She sees everyone's deals and cannot move them. She can leave one open question per deal, which lands in the agent's morning. It does not reset the quiet clock. Daniel can see what she sees.
 
-**Value:** agreed price, else our latest offer, else asking price. Never the seller's counter. Signed, offered and asking are reported separately, never as one total.
+**Value:** agreed price while Under contract or Closed, else our latest offer, else asking price. Never the seller's counter. Signed, offered and asking are reported separately, never as one total.
 
-**Conversion:** of deals that reached a stage and have since left it, the share that went on to a later stage. Deals still sitting in the stage are excluded.
+**Conversion:** advanced, divided by advanced plus fell apart from that stage. Skipped stages, backward moves and deals still in the stage are excluded.
 
 ## History
 
-Append-only events. The deal row is updated in the same transaction. The deal page opens with a "what happened" summary built from events.
+Append-only events. The current state of a deal is a replay of its events, and the deal row is updated in the same transaction. Each write locks the deal, ignores a repeated action id, and rejects a stale version. The deal page opens with a "what happened" summary built from events.
 
 ## AI in the product
 
-Follow-up drafts that Daniel edits, then copies or opens in Messages or Mail. We never send. Code checks each draft: every dollar figure, date and address must match the record, and internal numbers (ARV, repairs, estimated room) must never reach the seller. The checker is tested with deliberately bad drafts. Without a model it falls back to a template, labelled as one. "Asked us not to contact" blocks drafts.
+Follow-up drafts that Daniel edits, then copies or opens in Messages or Mail. We never send. Code checks each draft: every dollar figure, date and address must match the record, and internal numbers (ARV, repairs, estimated room) must never reach the seller. The checker is tested with deliberately bad drafts. Without a model it falls back to a template, labelled as one. The model is sent allowlisted fields only, never raw notes or internal numbers. "Asked us not to contact" blocks drafts.
 
 ## Demo access
 
-No login. A Daniel or Priya switch, enforced on the server. Each visitor gets their own workspace, seeded relative to that day, and the screen says so. A link carries it to a phone. Reset button.
+No login. A landing page with "Open as Daniel" and "Open as Priya". Pressing one creates a private workspace, seeded relative to that day, so crawlers create nothing. The role is enforced on the server. A link carries the workspace to a phone. Reset button.
 
 ## Data
 
@@ -88,9 +95,9 @@ The 30 seed properties become Daniel's deals. A seeded generator adds a few more
 
 ## Stack
 
-Next.js, TypeScript, Postgres on Neon through Vercel, Drizzle, PGlite for local development and tests, Vitest, Playwright. three.js through react-three-fiber, lazy-loaded.
+Next.js, TypeScript, Postgres on Neon through Vercel, Drizzle, `pg` in production, PGlite for local development and tests, Vitest, Playwright. three.js through react-three-fiber, lazy-loaded.
 
-**Repo is private. The app is public on Vercel.** Reviewers need an invite to the repo.
+**Repo is private. The app is public on Vercel:** https://agent-deal-pipeline-taupe.vercel.app Reviewers need an invite to the repo.
 
 ## Order of work
 
@@ -103,3 +110,7 @@ Next.js, TypeScript, Postgres on Neon through Vercel, Drizzle, PGlite for local 
 ## Visual idea
 
 Slipping is physical. Each live deal is an object: across is stage, and how far it has slid toward the edge is how much of its silence limit is used up. Reach the seller and it climbs back.
+
+## Cut on purpose
+
+Reassigning deals and a "Blocked by" field. One reviewer asked for both, another asked to cut both. The brief asks that Priya can see, not that she can manage, and a blocker already shows up as a late contract item or a note.

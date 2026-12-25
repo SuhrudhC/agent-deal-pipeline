@@ -10,3 +10,9 @@ Raw notes kept as the build happens. The one-page AI_LOG.md is distilled from th
 - **Mistake caught, by the real estate reviewer:** draft 1 let any outbound text reset the quiet clock, so four unanswered texts looked like a healthy deal. Fix: log every touch as reached, no answer, or they contacted us. Only real contact resets the clock; three misses in a row raises "Not answering".
 - **Mistake caught, by the real estate reviewer:** one pipeline total mixes asking prices with signed money. Fix: report signed, offered and asking separately.
 - **Broke:** the build machine's disk filled up (ENOSPC) while checking package versions.
+
+## Build
+
+- **Mistake caught, by our own deploy check:** the obvious address, agent-deal-pipeline.vercel.app, returned 200 but the page title was "Closer". It is a stranger's app. Checking only the status code would have put the wrong link in the submission. Real address: agent-deal-pipeline-taupe.vercel.app.
+- **Broke:** Vercel could not connect the private GitHub repo. Deploying from the command line instead.
+- **Mistakes caught, by the engineering reviewer:** see plan-review-2.md. The worst two: a mis-tapped "Reached" silently hid a deal, and a passed closing date left Daniel with no valid next step.

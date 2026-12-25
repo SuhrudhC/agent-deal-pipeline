@@ -80,9 +80,16 @@ Also: **invite the reviewers to the private repo** (the brief requires "public o
 
 ## Environment
 
-Node 24, Vercel CLI logged in, `gh` logged in, no database provisioned yet, no LLM key in the environment. Other projects on this machine (and their credentials) are off limits.
+Node 24, Vercel CLI logged in, `gh` logged in, no LLM key in the environment.
+
+- Public URL: https://agent-deal-pipeline-taupe.vercel.app. `agent-deal-pipeline.vercel.app` is **someone else's app**. The other two aliases ask for a Vercel login.
+- Neon is not installed on the Vercel account. The owner must accept its terms once.
+- Vercel could not see the private repo, so deploy with `vercel deploy --prod` until the owner grants access.
+- AI Gateway needs a payment method on file before free credit works. Without it, drafts use the template.
+ Other projects on this machine (and their credentials) are off limits.
 
 ## Status log
 
 - 2026-12-25: brief read, memory written, plan drafted.
 - 2026-12-25: rubric and real estate reviews folded into plan draft 2. Engineering review still to run. Private repo created.
+- 2026-12-25: engineering review folded into plan draft 3. Skeleton deployed and public. Core rules written.
