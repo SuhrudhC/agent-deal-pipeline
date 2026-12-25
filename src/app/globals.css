@@ -526,6 +526,11 @@ summary::-webkit-details-marker {
   font-weight: 500;
   color: var(--muted);
 }
+/* Taller to tap than it looks, without pushing the lines apart. */
+.row-who a,
+.wordmark {
+  padding-block: 0.75rem;
+}
 .row-stage {
   font-size: 0.9375rem;
   color: var(--muted);

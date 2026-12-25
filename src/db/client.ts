@@ -26,5 +26,5 @@ async function connect(): Promise<Db> {
   }
   if (process.env.VERCEL) throw new Error("DATABASE_URL is not set. See the README.");
   const { openLocalDb } = await import("./local");
-  return openLocalDb(".pglite");
+  return openLocalDb(process.env.PGLITE_DIR ?? ".pglite");
 }

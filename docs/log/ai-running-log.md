@@ -20,3 +20,6 @@ Raw notes kept as the build happens. The one-page AI_LOG.md is distilled from th
 - **Check on the checks:** the seed tests passed first time, so two stories were broken on purpose (a missing offer price, a late item made not late). The tests caught both. Restored.
 - **Independence:** rule tests are written by an agent that sees the plan and the type names, never the rule code.
 - **Bug caught, by the independent test writer:** 244 tests from the plan, 243 passed. The failure was real: bringing a closing date forward left the next step dated after it. It also listed 17 places where the plan was vague. The ones that mattered are now under "Settled details" in PLAN.md.
+- **Design:** an agent opened five award-winning sites and proposed adapting Oryzo by Lusion (a cork coaster on a ruled cutting mat). We took the idea of a measured mat with a real edge, and made the ruler the silence limit. No code, copy, logo or fonts were taken.
+- **Looked and fixed:** the first 3D render had a small table with dead space, colliding labels, stretched lettering and flat light. Found by looking at screenshots, not by any test.
+- **Broke:** end-to-end tests hung for three minutes because several copies of Chrome launched at once. Switched to Playwright's own browser with two workers: 12 seconds.
