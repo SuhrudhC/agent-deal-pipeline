@@ -33,6 +33,21 @@ describe("Daniel's morning", () => {
     expect(result.handled[0]!.reasons.map((reason) => reason.kind)).toContain("quiet");
   });
 
+  it("counts a deal as handled when he fixed what was wrong without a call", () => {
+    const row = rows.find((entry) => entry.id === "P012")!;
+    const see = (events: typeof row.events) => viewDeal({ ...row, events, facts: replay(events) }, "agent", TODAY);
+    expect(see(row.events).clearedToday).toBe(false);
+    const fixes = row.facts.contractItems.map(({ kind, due }, index) => ({
+      type: "contract_item_set" as const, kind, due, done: true, seq: 90 + index, on: TODAY, actor: "agent" as const,
+    }));
+    const planned = { type: "next_step_set", nextStep: { what: "Check in", due: "2026-12-30" }, seq: 99, on: TODAY, actor: "agent" } as const;
+    const after = see([...row.events, ...fixes, planned]);
+    expect(after.reasons).toEqual([]);
+    expect(after.clearedToday).toBe(true);
+    const result = morning([after], TODAY);
+    expect([result.toDo.length, result.handled.length]).toEqual([0, 1]);
+  });
+
   it("keeps a deal on the list while Priya's question is open", () => {
     const row = rows.find((entry) => entry.id === "P017")!;
     const events = [...row.events,

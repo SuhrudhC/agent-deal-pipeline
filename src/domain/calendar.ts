@@ -46,3 +46,13 @@ export function workingDaysBetween(from: Day, to: Day): number {
   const sundays = Math.floor((weekday + total) / 7);
   return total - sundays;
 }
+
+/** The date after `count` Monday to Saturday days. */
+export function addWorkingDays(from: Day, count: number): Day {
+  let day = from;
+  for (let left = count; left > 0; left--) {
+    day = addDays(day, 1);
+    if (isSunday(day)) day = addDays(day, 1);
+  }
+  return day;
+}

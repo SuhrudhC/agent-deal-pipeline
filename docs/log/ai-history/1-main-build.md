@@ -876,3 +876,313 @@ All 399 unit and 17 browser tests pass, and the new stills look right. Next is t
 The build passes and every view looks right. Next I'll update the project memory, re-export the AI history, check it for private details, then commit and deploy.
 
 - _Bash_ Update project memory, export AI history, scan for private details
+
+**Claude** (2026-12-25 08:04 UTC)
+
+Nothing private turned up. Committing, pushing and deploying.
+
+- _Bash_ Commit, push to the private repo, deploy to production
+
+**Claude** (2026-12-25 08:05 UTC)
+
+Now a check of the live site: move an offer, reload, view as Priya, and open it on a phone.
+
+- _Bash_ Walk through the live site in a real browser
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/live/f-land.png
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/live/f-phone.png
+- _ToolSearch_ 
+- _TaskStop_ 
+
+**Claude** (2026-12-25 08:05 UTC)
+
+The new interface is live and ready for your honest opinion: **https://agent-deal-pipeline-taupe.vercel.app**
+
+**The interface**
+- It's a recreation of [Oryzo by Lusion](https://oryzo.ai/), a 3D desk scene you scroll through. I copied the look and the motion, but none of their code, text, fonts or images.
+- Every deal is a cork house on a cutting mat. Each quiet day slides it closer to the yellow edge, and past its limit it drops onto the wood.
+- The positions come from the real deal data. Phones get the 3D mat too, below the list.
+
+**Final review round**
+- A neutral grader gave it 84/100 against the rubric, up from 63. I then fixed the product, code and design problems the reviewers found, but it hasn't been graded again since.
+- The worst problem was that the app told Daniel to send an overdue offer, then refused to let him. That now works.
+
+**Checks**
+- All 399 unit tests and 17 browser tests pass.
+- On the live site I moved a deal to "Offer out" and it was still there after a reload. Priya's page and the phone layout loaded with no errors.
+- The opening 3D scene took about 3 seconds to appear in that check.
+
+**Only you can do these**
+1. **Turn on AI drafts:** add a card in the Vercel dashboard under AI Gateway. Until then, message drafts come from a fixed template, which weakens the AI part of the demo.
+2. **Invite the reviewers** to the private GitHub repo. The brief asks for a public or shared one.
+3. **Record the 3 to 5 minute video.**
+4. **Write "What I did without AI"** in [AI_LOG.md](AI_LOG.md).
+5. **Read [README.md](README.md) and [DECISION_LOG.md](DECISION_LOG.md)**, and put anything that doesn't sound like you into your own words.
+6. **Submit** with your name, email, resume or LinkedIn, start and end times, and hours worked. You sent the brief at 1:23 AM Eastern on Dec 25, so if that was your start, the 24 hours end at 1:23 AM on Dec 26.
+
+To try it, scroll the landing page to the end, open it as Daniel and fix the top deal, then switch to Priya. Tell me what feels off and I'll change it.
+
+
+**Person** (2026-12-25 20:41 UTC)
+
+so before i do the vercel stuff or anything really, i have stuff that i need to say. firstly, like this ui is good, but i need a ui that perfectly balances functionality with practicality. simple, yet effective. i need it to really be a lot better the app doesnt make it clear what to do and what our app's goal is. thats what i want. for it to be abundabtly clear, with features being clear on the website on where to go and what to do. i like how you got the 3d thing from that one website. i can do a lot better. look at this one: https://cerebrium.ai/. look at the way when you hold the background, the thing moves. i want to merge the website we currently have with the landing page and ui elements in three.js and anime.js of this one. i want more animantions. more motions when you scorl. but overall a clearer ui and a more intentional ui with more abstraction. it should still look really good, not basic. use impeccable frontend design and any other related skills for this. really work on this and iterate it several times to make sure its as good and usable and clear and helpful as possible
+
+
+**Claude** (2026-12-25 20:41 UTC)
+
+I'll start with Cerebrium itself: recording how the background moves when you hold it and what happens on scroll. I'll also go through our current app as a first-time visitor.
+
+- _ToolSearch_ 
+- _Bash_ 
+- _Skill_ 
+- _Bash_ Write a script that records the reference site, read the design playbook
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/cA.jpg
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/cB.jpg
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/cC.jpg
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ Install anime.js and inspect what it offers
+- _Agent_ Read anime.js v5 docs
+
+> From https://animejs.com/documentation/ (try https://animejs.com/documentation/layout , https://animejs.com/documentation/events/onscroll , https://animejs.com/documentation/text/splittext , https://animejs.com/documentation/getting-started/using-with-react and https://github.com/juliangarnier/anime/releases for v5 changes), report concise exact API usage with short code examples for anime.js v4/v5: (1) createLayout (FLIP: record/animate/update, options, enter/leave states, React use), (2) onScroll with sync modes, enter/leave threshold syntax, container, target, callbacks, linking to createTimeline, (3) splitText options (words/chars/lines, accessible, revert, addEffect), (4) createScope with React and revert, (5) breaking changes in v5 versus v4. Quote exact option names.
+
+
+**Claude** (2026-12-25 20:46 UTC)
+
+The tools fit: anime.js 5 has layout transitions, scroll-linked animation and text splitting. I'm building the scene first, starting with the bent strips and where each deal sits on them.
+
+- _Bash_ Write strip placement, bending geometry, camera and press-and-hold
+- _Bash_ Write the strips, houses, light and lens
+- _Bash_ Write the landing scene
+- _Bash_ Write the new landing page, its demos and the press-and-hold shell
+- _Bash_ Write new base and landing styles, then typecheck
+- _Bash_ Start the local app on port 3217
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/kk.jpg
+- _Bash_ Tune cameras, light and readability; add linked highlighting
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/kk.jpg
+- _Bash_ Write the app scene, move the replaced desk files aside
+- _Bash_ Rework navigation, the morning list, the guide and action tabs
+- _Bash_ Rewrite the Today, Deal, All deals and Team pages
+- _Bash_ Write app styles, update placement tests, typecheck
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/mm.jpg
+- _Bash_ Tighten the guide, checklist and scene labels
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/pp.jpg
+
+**Claude** (2026-12-25 20:58 UTC)
+
+The landing page holds together. I'll make the small demos bigger, animate the panels on scroll, and fix the "1 quiet days" wording. Then the app again, and the phone.
+
+- _Bash_ Bigger demos, scroll motion, and a phone screenshot script
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/qq.jpg
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/mm.jpg
+- _Bash_ Fix phone issues, update tests, run everything
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/qq.jpg
+
+**Claude** (2026-12-25 21:02 UTC)
+
+All 19 browser tests pass now. The phone is much better, but the big word is still missing while you hold, and two stage names touch. I'll fix those next.
+
+- _Bash_ 
+- _Bash_ 
+- _ToolSearch_ 
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+
+**Claude** (2026-12-25 21:02 UTC)
+
+The big word works. My screenshot had caught it mid-swap, so that one wasn't a bug. Next I'm rebuilding the plainest section, "Who it is for", with something you can use, and tidying the app header.
+
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/mm.jpg
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/ww.jpg
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/xx.jpg
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/ph.jpg
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/kk.jpg
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Agent_ Cold first-visit clarity review
+
+> You are a neutral first-time visitor and UX reviewer. Do NOT edit any project files. A web app runs at http://localhost:3217 (a dev server; do not stop it; ignore the round "N" Next.js badge). Project folder: "~/Desktop/New Western Project". Do not read its docs or source first: judge only what the screen says.
+> 
+> Write your own throwaway Playwright scripts (the `playwright`/`@playwright/test` package is in the project's node_modules, set NODE_PATH to it; launch chromium headless with args ["--use-angle=metal"] or default) in /private/tmp/claude-501/s/934404127332/scratchpad/review-clarity/ and take screenshots, then look at them with Read. Do not use the shared MCP browser. Keep each script under about a minute.
+> 
+> Do it at 1440x900 and at 390x844 (touch):
+> 1. Look at the landing page for 5 seconds' worth (first screen). Write down what you think the product is, who it is for, and what you would click. Then scroll all the way slowly, noting anything confusing, unreadable, overlapping, empty, or redundant. Try pressing and holding on the background for ~5 s (mouse down) on the first screen; scroll-linked parts need real wheel scrolling.
+> 2. Open the demo as Daniel. Without help: can you tell what the page wants you to do? Deal with the first item, log a call on the second, open a deal, write a text, move a stage, add a lead, find a deal in All deals, use "Hold to look ahead" in the picture. After each, was it clear what happened, and did the 3D picture agree?
+> 3. Switch to Priya. Can you find where deals are stuck, open one, ask a question?
+> 
+> Report: (a) your 5-second answers, (b) a ranked list of at most 12 concrete problems, each with screen/viewport, what you saw, why it confuses, and a specific suggested fix, marking each as blocker / should fix / nit, (c) what works well and must not be changed, in 3 lines. Be blunt and specific; no praise padding. Verify a problem before reporting it.
+
+- _Agent_ Rubric and code review
+
+> You are a neutral, strict reviewer. Do NOT edit any project files and do not commit. Project: "~/Desktop/New Western Project" (Next.js 16, React 19, three.js, anime.js). It is an entry to a build challenge, Track 2 "Agent Deal Pipeline"; the challenge text is summarised in PROJECT_MEMORY.md and docs/PLAN.md in the repo (original: https://github.com/manpow/intern-build-challenge, file 02-agent-pipeline.md and the README rubric; read with `gh api` or curl if useful). The interface was just rebuilt and is uncommitted: see `git status` and `git diff HEAD` (new code in src/scene, src/landing, src/styles, src/ui, src/app). A dev server runs at http://localhost:3217; do not stop it. If you need a browser, write throwaway Playwright scripts in /private/tmp/claude-501/s/934404127332/scratchpad/review-code/ (NODE_PATH = project node_modules, headless chromium), not the shared MCP browser. Keep scripts under about a minute. Do not run the whole e2e suite (someone else is running it).
+> 
+> Check:
+> 1. Rubric: does the current app still satisfy every requirement and go-further idea of the track, and could a reviewer find each within a minute? List any that is missing or hidden.
+> 2. Correctness bugs in the changed code: races, leaks (event listeners, WebGL, animation frames), hydration mismatches, state left stuck when a hold is interrupted (blur, tab switch, pointercancel, Escape, right click, touch scroll), IntersectionObserver edge cases, stale closures, server/client boundaries, text claims that do not match the real rules in src/domain.
+> 3. Accessibility: keyboard, focus, reduced motion, screen reader labels/roles (tabs in ActionTabs, role=status chatter in hold words and QuietLimits), contrast (compute it), touch targets.
+> 4. Performance: does the render loop go idle when nothing moves? Anything costly on scroll?
+> 5. Leftovers: dead CSS classes/exports/dependencies, unused files, names still saying "desk".
+> 
+> Report at most 15 findings ranked by severity, each with file:line, concrete failure scenario, and a specific fix; mark each confirmed (you reproduced or proved it) or likely. No praise padding.
+
+
+**Claude** (2026-12-25 21:07 UTC)
+
+All 403 unit tests and 19 browser tests pass. While the reviewers look, I'll bring the documents up to date.
+
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+
+**Claude** (2026-12-25 21:08 UTC)
+
+Documents are updated. Both reviewers are still working, and I'll fix what they find as soon as they report. Nothing is committed or deployed yet, so the live site still shows the old desk.
+
+
+**Claude** (2026-12-25 21:08 UTC)
+
+The flagged line is the stage stepper, where each step used a thick top border to stand in for a bar. I'll make it a real bar.
+
+- _Bash_ 
+
+**Claude** (2026-12-25 21:08 UTC)
+
+Fixed the finding: the stepper bars are now drawn shapes instead of thick borders on rounded boxes. I added no ignores. The remaining findings are advisory notes about sizes and colours that aren't listed in DESIGN.md. I'm leaving those until the reviewers' fixes settle the final values, then I'll document them in one go.
+
+Both reviewers are still working. I'll carry on when they report.
+
+
+**Claude** (2026-12-25 21:14 UTC)
+
+That's a very useful review. Two findings break the picture: it can disappear on phones, and it leaves a blank half-screen without 3D. A third matters most, because the picture's limit didn't match the rule the list uses. I'll make them one and the same rule.
+
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/rr.jpg
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/rp.jpg
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/z-ph.jpg
+
+**Claude** (2026-12-25 21:19 UTC)
+
+The stage names are readable on a small phone now. Next I'll do a production build and measure how smooth it really is, since the development server is always slower.
+
+- _Bash_ 
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+
+**Claude** (2026-12-25 21:21 UTC)
+
+That was my mistake: the test server and the development server shared one local database folder. I'll give the test server its own folder and check that the development data still works.
+
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/uu.jpg
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/up.jpg
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+
+**Claude** (2026-12-25 21:26 UTC)
+
+On phones, the whole front page starts 40px too low: an app style meant for the picture box also hits the landing page. That's why the hold button gets cut off.
+
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/qq.jpg
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/mm.jpg
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/yy.jpg
+- _Bash_ 
+- _Bash_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/yy.jpg
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+
+**Claude** (2026-12-25 22:09 UTC)
+
+Stable now. I'll run the full set one last time while I export the AI history and check the changes for anything private.
+
+- _Bash_ 

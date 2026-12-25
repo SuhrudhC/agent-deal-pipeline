@@ -189,14 +189,22 @@ export function MoveForm({ deal, today }: Props) {
   );
 }
 
-export function ContractChecklist({ deal, today, readOnly, onSaved }: Props & { readOnly: boolean; onSaved?: () => void }) {
+/** `brief` is the version inside the morning list: only what is still open, soonest first. */
+export function ContractChecklist({
+  deal,
+  today,
+  readOnly,
+  brief = false,
+  onSaved,
+}: Props & { readOnly: boolean; brief?: boolean; onSaved?: () => void }) {
   const { send, pending, problems } = useChange(deal);
   const [closingOn, setClosingOn] = useState("");
   const [reason, setReason] = useState("");
   const [ticked, setTicked] = useState<ContractItemKind | null>(null);
-  const items = Object.keys(CONTRACT_ITEMS).flatMap(
+  const all = Object.keys(CONTRACT_ITEMS).flatMap(
     (kind) => deal.facts.contractItems.find((item) => item.kind === kind) ?? [],
   );
+  const items = brief ? all.filter((item) => !item.done).toSorted((a, b) => a.due.localeCompare(b.due)) : all;
   const save = (kind: ContractItemKind, due: Day, done: boolean) =>
     due &&
     send({ type: "contract_item_set", kind, due, done }, () => {
@@ -205,11 +213,17 @@ export function ContractChecklist({ deal, today, readOnly, onSaved }: Props & { 
     });
   return (
     <section>
-      <h2>Contract</h2>
-      <p>
-        Closing {deal.facts.closingOn && relativeDay(deal.facts.closingOn, today)}
-        {!readOnly && ". The dates below are suggestions until you match them to the contract."}
-      </p>
+      {brief ? (
+        <p>Tick it off, or change the date.</p>
+      ) : (
+        <>
+          <h2>Contract</h2>
+          <p>
+            Closing {deal.facts.closingOn && relativeDay(deal.facts.closingOn, today)}
+            {!readOnly && ". The dates below are suggestions until you match them to the contract."}
+          </p>
+        </>
+      )}
       <ul className="checklist">
         {items.map(({ kind, due, done }) => (
           <li key={kind} className={!done && due < today ? "late" : ""}>
@@ -250,7 +264,7 @@ export function ContractChecklist({ deal, today, readOnly, onSaved }: Props & { 
           />
         </div>
       )}
-      {!readOnly && (
+      {!readOnly && !brief && (
         <details>
           <summary>Change the closing date</summary>
           <form

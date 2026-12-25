@@ -12,7 +12,7 @@ test("Daniel handles a deal, it stays handled after a refresh, and he can undo i
   await expect(headline).toHaveText("15 deals need you.");
 
   const row = page.getByRole("listitem").filter({ hasText: "2245 Sycamore Blvd" }).first();
-  await row.getByRole("button", { name: "Log it" }).click();
+  await row.getByRole("button", { name: "Log a call" }).click();
   await row.getByRole("button", { name: "Reached them" }).click();
   await row.getByRole("button", { name: "Save" }).click();
   await expect(headline).toHaveText("14 deals need you.");
@@ -22,7 +22,7 @@ test("Daniel handles a deal, it stays handled after a refresh, and he can undo i
   await expect(headline).toHaveText("15 deals need you.");
   await expect(page.getByText("Saved.")).toHaveCount(0);
 
-  await row.getByRole("button", { name: "Log it" }).click();
+  await row.getByRole("button", { name: "Log a call" }).click();
   await row.getByRole("button", { name: "Reached them" }).click();
   await row.getByRole("button", { name: "Save" }).click();
   await expect(headline).toHaveText("14 deals need you.");
@@ -32,12 +32,12 @@ test("Daniel handles a deal, it stays handled after a refresh, and he can undo i
   await expect(headline).toHaveText("15 deals need you.");
 });
 
-test("the most urgent deal can be fixed without leaving the list", async ({ page }) => {
+test("the most urgent deal is open and can be fixed on the spot", async ({ page }) => {
   await open(page, "Daniel");
   const row = page.getByRole("listitem").filter({ hasText: "Title clearance is 2 days late" }).first();
-  await row.getByRole("button", { name: "Fix it" }).click();
   await row.getByLabel("Title clearance", { exact: true }).click();
   await expect(page.getByText("Title clearance is 2 days late")).toHaveCount(0);
+  await expect(page.getByText("1 of 15 done")).toBeVisible();
 });
 
 test("a price typed the way people say it is understood, and nonsense is questioned", async ({ page }) => {
@@ -58,6 +58,7 @@ test("a price typed the way people say it is understood, and nonsense is questio
 test("Daniel signs a deal, and is told exactly what is missing first", async ({ page }) => {
   await open(page, "Daniel");
   await page.goto("/deal/P027");
+  await page.getByRole("tab", { name: "Move stage" }).click();
   await page.getByLabel("Move to").selectOption("under_contract");
   await page.getByRole("button", { name: "Move to Under contract" }).click();
   await expect(page.getByText("Enter the agreed price.")).toBeVisible();
@@ -67,7 +68,7 @@ test("Daniel signs a deal, and is told exactly what is missing first", async ({ 
   await page.getByLabel("Agreed price").fill("$250,000");
   await page.getByLabel("Closing date").fill(closing);
   await page.getByRole("button", { name: "Move to Under contract" }).click();
-  await expect(page.getByText("Moved to Under contract at $250,000")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Saved. Moved to Under contract at $250,000." })).toBeFocused();
   await expect(page.getByRole("heading", { name: "Contract" })).toBeVisible();
 });
 
@@ -92,30 +93,44 @@ test("Priya sees the jam, asks a question, and Daniel finds it in his morning", 
 
 test("Priya goes from the jam to the deals in it", async ({ page }) => {
   await open(page, "Priya");
-  await page.getByRole("link", { name: "4 deals have sat" }).click();
+  await page.getByRole("link", { name: "See the 4 stuck deals" }).click();
   await page.waitForURL("**/deals?stage=offer_out&stuck=1");
   await expect(page.locator(".rows > li")).toHaveCount(4);
-  await expect(page.getByLabel("Stage")).toHaveValue("offer_out");
+  await expect(page.getByRole("button", { name: /^Offer out/ })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("heading", { level: 2 })).toHaveCount(1);
   await expect(page.getByRole("listitem").filter({ hasText: "Marcus" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("4 stuck in Offer out.");
+  await page.locator(".rows > li a").first().click();
+  await page.getByRole("link", { name: "Back to the stuck deals" }).click();
+  await expect(page.locator(".rows > li")).toHaveCount(4);
 });
 
 test("an overdue offer can be sent without fixing the old next step first", async ({ page }) => {
   await open(page, "Daniel");
   await page.getByRole("link", { name: "3240 Elm Ct" }).first().click();
   await page.waitForURL("**/deal/**");
+  await page.getByRole("tab", { name: "Move stage" }).click();
   await page.getByLabel("Move to").selectOption("offer_out");
   const move = page.locator("form").filter({ has: page.getByLabel("Move to") });
   await expect(move.getByLabel("Next step", { exact: true })).toHaveValue("Call for an answer");
   await move.getByLabel("Our offer").fill("180k");
   await page.getByRole("button", { name: "Move to Offer out" }).click();
-  await expect(page.getByText("Moved to Offer out at $180,000")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Saved. Moved to Offer out at $180,000." })).toBeFocused();
+});
+
+test("the guide says what to do, and stays closed once closed", async ({ page }) => {
+  await open(page, "Daniel");
+  await expect(page.getByRole("heading", { name: "Start at the top" })).toBeVisible();
+  await page.getByRole("button", { name: "Got it" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "How this works" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Start at the top" })).toHaveCount(0);
 });
 
 test("a visitor cannot see another visitor's changes", async ({ page, browser }) => {
   await open(page, "Daniel");
   await page.goto("/deal/P002");
-  await page.getByText("Add a note").click();
+  await page.getByRole("tab", { name: "Add a note" }).click();
   await page.getByLabel("Note. Sellers never see these").fill("Only mine");
   await page.getByRole("button", { name: "Add note" }).click();
   await expect(page.getByText("Only mine")).toBeVisible();

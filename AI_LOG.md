@@ -3,13 +3,13 @@
 ## Tools
 
 - **Claude Code (Claude Opus 5.6)** wrote the plan, the code, the tests and the first draft of these documents.
-- **Separate Claude agents**, started fresh so they had no stake in the work: a rubric grader, a real estate operator, an engineer, a test writer, a design researcher, a code reviewer and a first-time user.
+- **Separate Claude agents**, started fresh so they had no stake in the work: a rubric grader, a real estate operator, an engineer, a test writer, a design researcher, code reviewers and first-time users.
 - **Claude Haiku 5.5** inside the product, for follow-up drafts.
 
 ## Three prompts that mattered
 
 1. **The opening brief.** "Read through and analyze EVERY file in this github link", then plan, then "have agents review your work from a neutral perspective to ensure that it isn't faltering from the directions or the rubric." This set the order: plan, attack the plan, then build. Three reviews produced three drafts before any screen was built.
-2. **The design instruction.** "Find one UNIQUE and really very interesting UI online, and imitate it, obviously overlaying our features into it." An agent opened five award-winning sites and proposed Oryzo by Lusion, a coaster on a ruled cutting mat. The ruler became the silence limit. The first result kept the idea and lost the craft, and the owner said so: "the ui is very basic." It was rebuilt by comparing screenshots with the original side by side. No code, text, logo or fonts were taken.
+2. **The design instruction.** "Find one UNIQUE and really very interesting UI online, and imitate it, obviously overlaying our features into it." An agent opened five award-winning sites and proposed Oryzo by Lusion, a coaster on a ruled cutting mat. The ruler became the silence limit. The first result kept the idea and lost the craft, and the owner said so: "the ui is very basic." Later the owner pointed at Cerebrium, where holding the background makes ribbons move. In Slipmat that hold came to mean "nobody calls". No code, text, logos or fonts were taken from either.
 3. **The test writer's instruction.** "When a test fails, decide from the SPEC whether the test is wrong. If the test is right, LEAVE IT FAILING and report it." It was given the plan and the function names, and told not to open the code. It wrote 244 tests, and one failure was a real bug.
 
 ## Where the AI was wrong
@@ -18,8 +18,9 @@
 - **A mis-tapped "Reached" would have hidden a deal for days.** The engineer caught it. That is why everything can be undone.
 - **An undo that cancelled itself.** The first version used one field for both "this event" and "the event being undone". The AI caught it on re-reading and it never ran.
 - **The next step could land after closing.** The independent tests caught it.
-- **The first interface was called finished and was not.** All tests passed. The owner looked at it and rejected it. No test can see "basic".
+- **The interface was called finished twice and was not.** All tests passed both times. The owner said the first was "very basic", and that the second "doesnt make it clear what to do and what our app's goal is". No test can see either.
 - **The app blocked the job it asked for.** It said "send our offer, 3 days overdue", then refused the move because the old next step was overdue. A grader using it as Daniel found that. Moves now suggest the next step.
+- **The picture disagreed with the list.** Houses slid past a limit that the list doubles for deals with a plan, so the two could contradict each other. A fresh reviewer proved it with the app's own rules. Now one rule feeds both, and a test compares them.
 - **The draft checker had holes.** A reviewer got "up to 290", "315 thou" and "14 January" past it, and "say the lien is cleared" went straight into a message to the seller. The template no longer repeats Daniel's note, and any number the record cannot explain stops an AI draft.
 
 ## How the work was verified

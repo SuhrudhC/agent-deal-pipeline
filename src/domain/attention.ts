@@ -145,10 +145,27 @@ function keptPushing(deal: DealFacts): Check {
   return { kind: "kept_pushing", text: `Pushed ${deal.pushesSinceContact} times without talking` };
 }
 
+/** How quiet a deal is on a day, against what it is allowed. The list and the picture both use this. */
+export interface Silence {
+  days: number;
+  /** Null while the seller asked for time, when silence does not count. */
+  limit: number | null;
+  /** A next step is still ahead, so the limit is doubled. */
+  booked?: boolean;
+}
+
+export const silenceOn = (deal: DealFacts, stage: LiveStage, day: Day): Silence => ({
+  days: quietDays(deal, day),
+  limit: silenceAllowance(deal, stage, day),
+  booked: deal.nextStep !== null && deal.nextStep.due >= day,
+});
+
+export const isPastLimit = ({ days: silent, limit }: Silence): boolean => limit !== null && silent > limit;
+
 function quiet(deal: DealFacts, stage: LiveStage, today: Day): Check {
-  const allowance = silenceAllowance(deal, stage, today);
-  const silent = quietDays(deal, today);
-  if (allowance === null || silent <= allowance) return null;
+  const silence = silenceOn(deal, stage, today);
+  const silent = silence.days;
+  if (!isPastLimit(silence)) return null;
   return { kind: "quiet", text: `Nobody has spoken for ${silent} working day${silent === 1 ? "" : "s"}` };
 }
 

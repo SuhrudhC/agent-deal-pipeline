@@ -1,26 +1,43 @@
 ---
 name: Slipmat
-description: A photographed desk where silence moves a deal toward the edge.
+description: Five green strips in the dark. Deals slide down them with silence, and paper slides over them to work on.
 colors:
-  night: "#150d08"
-  cream: "#ffeed8"
-  muted: "#d3bfa6"
-  panel: "rgb(26 16 10 / 0.8)"
-  line: "rgb(255 238 214 / 0.2)"
-  edge: "rgb(255 238 214 / 0.5)"
-  field: "rgb(12 7 4 / 0.6)"
-  limit-yellow: "#ffc02e"
-  late-text: "#ff9280"
-  late-fill: "#c3241b"
+  deep: "#04110c"
+  chalk: "#effaec"
+  chalk-muted: "#b3cdbd"
+  paper: "#eef4ec"
+  card: "#ffffff"
+  ink: "#0d2a1f"
+  muted: "#46604f"
+  green: "#1c6e4c"
+  green-light: "#2c8a62"
+  green-dark: "#17543b"
+  green-pale: "#d8e8da"
+  limit-yellow: "#ffc21a"
+  yellow-soft: "#fff0c2"
+  late-red: "#b3211a"
+  red-soft: "#fde6e2"
+  yellow-hover: "#ffd257"
+  yellow-dark: "#d99a00"
+  light: "#ffd866"
+  cork: "#d79a5d"
+  cork-dark: "#6d3f1f"
+  shade-top: "#1c7a54"
+  shade-low: "#0a3626"
+  strip-foot: "#0d3324"
 typography:
   display:
-    fontFamily: "Schibsted Grotesk, sans-serif"
-    fontSize: "clamp(2.75rem, 7.6vw, 10rem)"
-    fontWeight: 600
-    lineHeight: 0.92
-    letterSpacing: "-0.035em"
+    fontFamily: "Host Grotesk, sans-serif"
+    fontSize: "clamp(3.25rem, 15vw, 7rem)"
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "-0.04em"
+  page:
+    fontSize: "clamp(2.5rem, 4.3vw, 4.5rem)"
+    fontWeight: 500
+    lineHeight: 1
+    letterSpacing: "-0.04em"
   body:
-    fontFamily: "Schibsted Grotesk, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
@@ -30,67 +47,76 @@ typography:
     fontSize: "1.125rem"
   title:
     fontSize: "1.25rem"
-    fontWeight: 700
-  wordmark:
-    fontSize: "1.5rem"
-    fontWeight: 700
-  number:
-    fontFamily: "DM Mono, monospace"
-    fontSize: "0.8125rem"
-    fontWeight: 500
+    fontWeight: 600
 rounded:
+  tiny: "2px"
+  small: "3px"
+  strip: "4px"
+  bar: "5px"
+  slot: "6px"
+  inner: "7px"
   control: "8px"
-  glass: "14px"
-  panel: "18px"
+  group: "10px"
+  pill: "12px"
+  card: "14px"
+  bubble: "18px"
+  phone-sheet: "20px"
+  hold: "24px"
+  sheet: "28px"
 components:
   button-primary:
-    backgroundColor: "{colors.cream}"
-    textColor: "{colors.night}"
+    backgroundColor: "{colors.limit-yellow}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.control}"
     height: "44px"
-  panel:
-    backgroundColor: "{colors.panel}"
-    textColor: "{colors.cream}"
-    rounded: "{rounded.panel}"
-    padding: "1.5rem"
+  sheet:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sheet}"
 ---
 
 ## Overview
 
-One desk, photographed from different angles. Every page is the same scene with the camera moved, and the interface floats over it. Modelled on Oryzo by Lusion: its light, scale of type and confidence. Nothing of theirs is reused.
+Two layers. Behind, a dark 3D scene that shows the idea: five strips, one per stage, with every deal sliding down them as silence grows. In front, light paper to read and work on. The front page moves between the two. The app keeps them side by side.
 
-The scene is a chart first. A house's place on the mat is data and is never moved for looks.
+The scene is a chart first. A house's place is data and is never moved for looks.
+
+The grammar comes from Cerebrium (ribbons, press and hold, sheets over a scene) and Oryzo (a ruled mat and cork). Nothing of theirs is reused.
+
+## The one gesture
+
+Press and hold means **nobody calls**. Days pass and houses slide. Letting go is the phone call: light runs up the strips and the houses climb. It means the same thing on the front page and in the app, where it becomes a forecast with a date and a count. A button does it too, by touch or by keyboard.
+
+Past the line means exactly what the list means by quiet. A booked next step doubles the limit, and a seller who asked for time stops the clock.
 
 ## Colors
 
-The scene supplies the colour: oak, cork and a green mat. The interface stays cream on near-black brown so it never competes. Yellow means one thing, the silence limit and what has reached it. Red is only for a contract date that has passed. Neither is ever the only signal: words say it too.
+Green is the scene and the paper's tint. Yellow means "act here": the limit line, what has reached it, and the main button. Only one main button per view. Red is only for a contract date that has passed. Neither is ever the only signal, because words say it too.
 
 ## Typography
 
-One grotesk does everything, in five steps below the headline: 0.8125, 0.9375, 1, 1.125 and 1.25rem. The wordmark is 1.5rem. Landing type scales with the window. The headline is the answer, not a page title: "15 deals need you." It is set as large as the window allows and overlaps the mat. The mono is for figures only.
+Host Grotesk does everything. Large and light on the front page, medium in the app. The headline is the answer, not a page title: "15 deals need you."
 
 ## Layout
 
-From 1000px: headline across the top, one panel of 420 to 540px on the left, the desk in the rest. The camera composes its shot for the space the panel leaves. Below 1000px: one column over a still photo of the desk, and the live desk as a picture after the list. The list always comes first.
+From 1000px the sheet takes the left 54% and the scene the rest, and the camera composes for the space that is left. Below that, one column with the scene as a picture after the list. The list always comes first.
 
-## Elevation & Depth
+## Motion
 
-Depth comes from the scene: one patterned key light, contact shade, soft focus away from the subject. Interface surfaces use blur over the scene and no drop shadows.
-
-## Shapes
-
-8px controls, 14px glass on the landing page, 18px panels. Dashed lines separate sections, solid lines separate rows.
+Motion explains something or answers someone. Rows slide to their new place, a rescued house hops and climbs, the scene points at the row being read. The front page may perform: words fill in as you scroll, the camera walks through how to read the picture, small demos loop while they are on screen. With reduced motion, cameras cut, loops show their last frame and nothing travels.
 
 ## Components
 
-- **Row:** icon, reason in words, who, one button that names what fixes it. Opens in place.
-- **Saved notice:** cream, takes the place of the row that left, holds Undo, receives focus.
-- **House name:** always shown for a deal past its limit, on hover or focus for the rest.
-- **Camera:** overhead for Daniel, low and turned for the team, close for one deal. It flies between them, and cuts when reduced motion is on.
+- **First deal:** a white card, already open, ready to act on.
+- **Row:** icon, reason in words, who, one button that names the job. Opens in place.
+- **Action tabs:** everything that can be done to a deal, one job at a time.
+- **Guide:** three steps, shown until closed, then one link away.
+- **Saved notice:** takes the place of the row that left, holds Undo, receives focus, and shows a small house climbing when somebody was reached.
+- **Lit deals:** when a page is about some deals, such as the stuck ones or a search, their houses stay lit and the rest go dark. Pointing at a row or a house lights the other.
 
 ## Do's and Don'ts
 
-- Do keep tools and other decoration off the five lanes.
-- Do put small text on a panel or glass. Only display type and the landing page's lead text go straight on the scene, over a pool of shade.
+- Do say what is wrong and what to do in the same place.
+- Do keep small text on paper, or over the scene's shaded side.
 - Don't add a second accent colour.
 - Don't render frames when nothing moves.

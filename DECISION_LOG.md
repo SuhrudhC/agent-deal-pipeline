@@ -10,9 +10,9 @@ Daniel is a real estate agent with about thirty live deals spread over a spreads
    Options: days since last edit; days since last activity; days since we actually reached the seller.
    Why: the first two let a deal look healthy after four unanswered texts or a dragged card. The third is what loses deals.
 
-2. **Product: the list comes first and the mat comes second.**
+2. **Product: the list comes first and the picture comes second.**
    Options: a 3D board as the home screen; a kanban board; a ranked list with the picture beside it.
-   Why: Daniel needs an answer in 30 seconds, on a phone, in a car. The mat earns its place by showing what a list cannot, which is how far every deal has drifted at once. Its position is data and is never adjusted for looks. The tools on the desk are decoration, so they stay off the lanes.
+   Why: Daniel needs an answer in 30 seconds, on a phone, in a car. The most urgent deal is already open, so the first screen is also the first job. The picture earns its place by showing what a list cannot: how far every deal has drifted, and, while you hold it, how many more will pass the limit if nobody calls. Positions are data and never adjusted for looks.
 
 3. **Product: signed, offered and asking money stay apart.**
    Options: one pipeline total; weighted by stage; three numbers.
@@ -47,7 +47,7 @@ Daniel is a real estate agent with about thirty live deals spread over a spreads
 - **A date nobody could satisfy.** Moving a closing earlier left the next step after it. Independent tests written from the plan found it.
 - **A full disk** stopped work until space was freed.
 - **Retries could swallow a correction.** After a lost reply, fixing the form and pressing Save again reused the first attempt's id, so the server answered "already saved" and dropped the fix. A reviewer found it. The id is now tied to what is sent.
-- **The first interface was too plain.** It borrowed an idea from the reference site and not its craft. It was rebuilt as a photographic scene.
+- **The interface was wrong twice.** The first was plain. The second was a handsome 3D desk that did not say what the app was for. The third starts from the sentence "Never lose a deal to silence" and makes the picture act it out.
 
 ## Hosting and cost
 

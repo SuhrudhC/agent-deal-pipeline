@@ -67,7 +67,8 @@ Stages, staleness by stage, what Daniel sees first, what Priya needs. Also from 
 
 Unique, easy to follow, high-level abstraction, truly impactful.
 
-7. (2026-12-25) The GitHub repo is **private**. The app is deployed **publicly** on Vercel.
+7. (2026-12-25) Clarity beats spectacle: the goal, where to go and what to do must be obvious. Still beautiful, with motion, never basic.
+8. (2026-12-25) The GitHub repo is **private**. The app is deployed **publicly** on Vercel.
 
 ## Rules of the challenge
 
@@ -97,4 +98,5 @@ Node 24, Vercel CLI logged in, `gh` logged in, no LLM key in the environment.
 - 2026-12-25: Neon live. Owner rejected the first interface as basic. Rebuilt in `src/desk` as a full recreation of Oryzo's desk (oryzo.ai) around our data. Both reviews fixed. Persistence across a redeploy and ten parallel saves proven on the live site.
 - three is pinned to 0.187 because `postprocessing` needs it below 0.188.
 - 2026-12-25: second neutral round: 84/100, up from 63. Its product, code and design findings are fixed, not re-graded. Browser tests now run the daily flows without 3D, plus one test of the 3D desk.
+- 2026-12-25: owner's review of the desk: good looking, but unclear what to do and what the app is for. Asked to merge it with cerebrium.ai (hold the background and it moves), using three.js and anime.js, with more motion on scroll and much more clarity. Rebuilt: `src/scene` (strips), `src/landing`, `src/styles`. Rules of the new design are in DESIGN.md. `src/desk` is gone (git history has it).
 - **Next:** only the owner's items, listed above.

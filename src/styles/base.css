@@ -1,0 +1,355 @@
+:root {
+  --deep: #04110c;
+  --deep-raise: rgb(226 255 238 / 0.09);
+  --chalk: #effaec;
+  --chalk-muted: #b3cdbd;
+  --chalk-line: rgb(226 255 238 / 0.22);
+  --paper: #eef4ec;
+  --card: #ffffff;
+  --ink: #0d2a1f;
+  --muted: #46604f;
+  --line: rgb(13 42 31 / 0.14);
+  --edge: rgb(13 42 31 / 0.6);
+  --green: #1c6e4c;
+  --yellow: #ffc21a;
+  --yellow-soft: #fff0c2;
+  --red: #b3211a;
+  --red-soft: #fde6e2;
+  --radius: 8px;
+  --radius-card: 14px;
+  --radius-sheet: 28px;
+  --gutter: clamp(1rem, 2.4vw, 2.5rem);
+  --bar: 68px;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  color: var(--ink);
+  background: var(--deep);
+  font: 400 1rem/1.5 var(--font-text), sans-serif;
+  accent-color: var(--green);
+  caret-color: var(--green);
+  scrollbar-color: var(--chalk-muted) var(--deep);
+  scroll-padding-top: calc(var(--bar) + 1rem);
+  -webkit-text-size-adjust: 100%;
+}
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+::selection {
+  background: var(--yellow);
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+.landing > div > :not(.paper) :focus-visible,
+.hold-button:focus-visible,
+.bar :focus-visible,
+.scene :focus-visible {
+  outline-color: var(--yellow);
+}
+h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+p {
+  max-width: 68ch;
+  text-wrap: pretty;
+}
+.count,
+.muted,
+.hint {
+  color: var(--muted);
+}
+.count {
+  font-weight: 400;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.hint,
+.small {
+  font-size: 0.9375rem;
+}
+.problem {
+  color: var(--red);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.problem ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.unseen {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Controls */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+.button,
+.choices button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--edge);
+  border-radius: var(--radius);
+  background: transparent;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    color 140ms ease-out,
+    scale 140ms ease-out;
+}
+.button:hover,
+.choices button:hover {
+  background: rgb(13 42 31 / 0.07);
+}
+.button:active,
+.choices button:active {
+  scale: 0.97;
+}
+/* Yellow means one thing: act here. */
+.button.primary {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--ink);
+}
+.button.primary:hover {
+  background: #ffd257;
+  border-color: #ffd257;
+}
+.choices button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--chalk);
+}
+.button.large {
+  min-height: 56px;
+  padding-inline: 1.5rem;
+  font-size: 1.125rem;
+}
+button:disabled {
+  cursor: progress;
+  opacity: 0.65;
+}
+.link {
+  min-height: 44px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+input:not([type="checkbox"]),
+select,
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+textarea {
+  resize: vertical;
+}
+[aria-invalid="true"] {
+  border-color: var(--red) !important;
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+label,
+legend,
+summary {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.field {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  min-width: 0;
+}
+.check {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+}
+.choices.small button,
+.choices.small select {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.9375rem;
+  width: auto;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.stack,
+.touch,
+.lead-form {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+.stack > *,
+.touch > *,
+.lead-form > * {
+  max-width: 100%;
+}
+.stack > .field,
+.stack > .pair,
+.touch > .field,
+.touch > .pair,
+.lead-form > .field {
+  width: 100%;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.icon {
+  display: block;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wordmark {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+  padding-block: 0.625rem;
+}
+
+@media (max-width: 640px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}
+
+/* A page that is missing or did not load */
+.lost {
+  display: grid;
+  align-content: end;
+  min-height: 100dvh;
+  padding: 0 var(--gutter) clamp(2rem, 10svh, 6rem);
+  color: var(--chalk);
+}
+.lost > div:last-child {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+}
+.lost h1 {
+  max-width: 9em;
+  font-size: clamp(2.75rem, 6.6vw, 6rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.lost p {
+  font-size: 1.125rem;
+}
+.lost :focus-visible {
+  outline-color: var(--yellow);
+}

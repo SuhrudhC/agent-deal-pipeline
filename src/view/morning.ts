@@ -22,7 +22,7 @@ export function morning(deals: readonly DealView[], today: Day): Morning {
   return {
     toDo: flagged.filter((deal) => isLive(deal.facts.stage) && !deal.handledToday),
     checkBack: flagged.filter((deal) => !isLive(deal.facts.stage)),
-    handled: deals.filter((deal) => deal.handledToday),
+    handled: deals.filter((deal) => deal.handledToday || deal.clearedToday),
     closingThisWeek: deals
       .filter((deal) => isClosingWithin(deal, today, 7))
       .toSorted((a, b) => a.facts.closingOn!.localeCompare(b.facts.closingOn!)),

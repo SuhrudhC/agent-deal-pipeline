@@ -1,6 +1,6 @@
 # Slipmat
 
-For a real estate agent with thirty live deals, and the manager who has to ask how they are going. It shows who needs a call today, and slides neglected deals toward the edge of the table until somebody does.
+For a real estate agent with thirty live deals, and the manager who has to ask how they are going. It says who to call today, and shows every neglected deal sliding away until somebody does.
 
 **Live URL:** https://agent-deal-pipeline-taupe.vercel.app
 **Track:** 2, Agent Deal Pipeline
@@ -14,15 +14,16 @@ So silence is the thing this product measures. Every live deal has a dated next 
 
 ## What I built
 
-1. Press **Open as Daniel**. No sign up: you get your own copy, filled with invented people.
-2. The first line says how many deals need him. The list below is ranked, with the reason in words.
-3. Press **Log it**, tap what happened, press **Save**. A notice with Undo takes the row's place, and the deal's house slides back up the mat. The top deal is different: a call cannot fix a late title, so its button is **Fix it**.
-4. Type "call her back Thursday" in the note and the next step moves to Thursday.
-5. Open a deal for its story, contract dates, stage moves and a drafted text message. The app never sends anything.
-6. Press **Switch to Priya**. The first line is the answer: "The jam is at Offer out." Below it are what changed this week, money by certainty, deals flagged for three days with no action, and each stage's conversion and average stay. Stage and agent names open the deals behind the numbers.
-7. As Priya, open a deal and ask a question. It lands in Daniel's morning and stays there until he answers.
+1. The front page says what it is for. **Press and hold** the picture: nobody calls, days pass, and the deals slide past the limit. Let go and they come back.
+2. Press **Open as Daniel**. No sign up: you get your own copy, filled with invented people.
+3. The first line says how many deals need him. The most urgent one is already open, with what to do about it. The rest are ranked below, each with its reason in words.
+4. On the next deal press **Log a call**, tap what happened, press **Save**. A notice with Undo takes the row's place, and the deal's house climbs back up its strip.
+5. Type "call her back Thursday" in the note and the next step moves to Thursday.
+6. Open a deal. Its jobs are tabs: log a call, write a text, contract dates, move stage, change the next step. The app never sends anything.
+7. Press **Priya, manager** at the top. The first line is the answer: "The jam is at Offer out." Below it are what changed this week, money by certainty, deals flagged for three days with no action, and each stage's conversion and average stay. Stage and agent names open the deals behind the numbers.
+8. As Priya, open a deal and ask a question. It lands in Daniel's morning and stays there until he answers.
 
-**The desk** behind every page is a chart. Each cork house is a live deal. Across is the stage. Down is how much of the silence limit is used. The mat ends at 100%, so a house on bare wood is past its limit. Opening a deal flies the camera to its house.
+**The picture** beside every page is a chart. Each strip is a stage and each cork house is a live deal. The further down it has slid, the longer the silence. The yellow line is the limit, and a pin means the deal needs someone. **Hold to look ahead** answers a question a list cannot: how many more deals pass the limit if nobody calls until Wednesday? Opening a deal flies the camera to its house, and scrolling the list points at each deal in turn.
 
 ## Key decisions
 
@@ -36,15 +37,17 @@ The full list is in [DECISION_LOG.md](DECISION_LOG.md). The top three:
 
 - **Next.js and TypeScript on Vercel.** Pages render on the server. Changes go through one server action.
 - **Postgres on Neon** through Drizzle, with PGlite, a Postgres that runs in process, for local work and tests.
-- **three.js** through react-three-fiber for the mat. It loads after the page works. On phones it is a picture below the list, loaded only when scrolled near. Where 3D cannot run, a flat drawing or a photo stands in.
+- **three.js** through react-three-fiber for the picture, and **anime.js** for the small demos and the rows that move. The 3D loads after the page works. On phones it sits below the list and loads only when scrolled near. Where 3D cannot run, a flat drawing or a still stands in.
 
 ```
 src/domain   the rules. Pure functions: no database, no React, no clock
 src/db       tables, and record.ts, the only place a deal can change
 src/server   sessions, input checks, server actions, AI drafts
 src/view     turns deals into what a screen shows
-src/desk     the 3D desk, its cameras and light, and the flat drawing
+src/scene    the 3D strips, their cameras and light, holding, and the flat drawing
+src/landing  the front page and its small demos
 src/ui       lists and forms
+src/styles   base, front page and app
 src/seed     the demo's people and deals, written as histories
 ```
 
@@ -76,7 +79,7 @@ To deploy: `vercel link`, `vercel integration add neon`, `vercel deploy --prod`.
 ```bash
 npm test                                          # rules, database, seed data
 npx playwright install chromium --only-shell      # once
-npm run test:e2e                                  # eight flows, desktop and phone, and the 3D desk
+npm run test:e2e                                  # nine flows, desktop and phone, and the 3D scene
 ```
 
 - **Rules:** every stage gate, quiet limit, ranking and undo. Most were written by an agent that saw the plan and not the code.
@@ -91,7 +94,7 @@ npm run test:e2e                                  # eight flows, desktop and pho
 ## Known limitations
 
 - The limits (2 quiet days for a lead, and so on) are judgment, not data. They live in one file, `src/domain/stages.ts`.
-- **The mat and the list use the limit differently.** The mat shows quiet days against the plain limit. The list allows twice that while a next step is still ahead, because a deal with a plan is not neglected. So a house can sit on the wood without a flag.
+- **The front page explains the plain limit.** Inside the app, a deal whose next step is still ahead gets twice as long, and one whose seller asked for time is not counted. The list, the picture and the look ahead all use that one rule.
 - There is no real login. Anyone with a copy's link can change that copy.
 - You can be Daniel or Priya. The other agents exist so Priya has a team to read.
 - Holidays count as working days.
@@ -101,6 +104,6 @@ npm run test:e2e                                  # eight flows, desktop and pho
 
 ## Credits
 
-The look is modelled on [Oryzo by Lusion](https://oryzo.ai/), a site for a cork coaster: one photographed desk, a ruled cutting mat, window light and very large cream type. The scene was rebuilt from scratch for this app. None of their code, text, logo, fonts or images are used.
+Two sites shaped the look. [Cerebrium](https://cerebrium.ai/): ribbons in space that react when you press and hold, and light sheets that slide over them. [Oryzo by Lusion](https://oryzo.ai/): a coaster on a ruled cutting mat. Here the mat became five strips bent into ribbons, and holding means "nobody calls". Everything was built from scratch for this app. None of their code, text, logos, fonts or images are used.
 
-All under CC0: oak veneer, tape measure and spectacles from [Poly Haven](https://polyhaven.com), cork from [ambientCG](https://ambientcg.com). The mat, houses, pencil, pen, knife, eraser and clips are made in code. Type is Schibsted Grotesk and DM Mono.
+Cork texture from [ambientCG](https://ambientcg.com), CC0. The strips and houses are made in code. Type is Host Grotesk.

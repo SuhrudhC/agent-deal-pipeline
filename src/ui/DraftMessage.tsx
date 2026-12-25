@@ -12,6 +12,7 @@ export function DraftMessage({ deal }: { deal: DealView }) {
   const [text, setText] = useState("");
   const [draft, setDraft] = useState<{ source: "ai" | "template"; facts: SellerSafeFacts } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const [pending, start] = useTransition();
   const problems = draft ? draftProblems(text, draft.facts) : [];
   const phone = deal.phone.replace(/[^\d+]/g, "");
@@ -19,6 +20,7 @@ export function DraftMessage({ deal }: { deal: DealView }) {
   const ask = () =>
     start(async () => {
       setMessage(null);
+      setCopied(false);
       try {
         const result = await draftMessage({ dealId: deal.id, mention });
         if (!result.ok) return setMessage(result.message);
@@ -31,7 +33,7 @@ export function DraftMessage({ deal }: { deal: DealView }) {
 
   return (
     <div className="stack">
-      <Field label="Anything to mention?" hint="Our estimates and your notes are never shared with the writer.">
+      <Field label="Anything to mention? You can leave this empty" hint="For example: we can close in two weeks. Your notes and our estimates are never shared with the AI.">
         {(props) => <input {...props} value={mention} maxLength={200} onChange={(e) => setMention(e.target.value)} />}
       </Field>
       <button className="button" disabled={pending} onClick={ask}>
@@ -45,7 +47,9 @@ export function DraftMessage({ deal }: { deal: DealView }) {
       {draft && (
         <>
           <Field
-            label={draft.source === "ai" ? "Drafted by AI. Read it before you send it" : `From a template, not AI. ${mention.trim() ? "Add what you wanted to mention" : "Edit it to sound like you"}`}
+            label={draft.source === "ai" ? "Drafted by AI. Read it before you send it" : mention.trim()
+                  ? `A standard text, because the AI is not available. It leaves out “${mention.trim()}”, so add that yourself`
+                  : "A standard text, because the AI is not available. Edit it to sound like you"}
             hint={`${text.length} of ${MAX_DRAFT_LENGTH} characters`}
           >
             {(props) => <textarea {...props} rows={5} value={text} onChange={(event) => setText(event.target.value)} />}
@@ -68,7 +72,10 @@ export function DraftMessage({ deal }: { deal: DealView }) {
               className="button"
               onClick={() =>
                 navigator.clipboard.writeText(text).then(
-                  () => setMessage("Copied. Log it above once you send it."),
+                  () => {
+                    setMessage(null);
+                    setCopied(true);
+                  },
                   () => setMessage("Copying is blocked here. Select the text and copy it."),
                 )
               }
@@ -76,6 +83,7 @@ export function DraftMessage({ deal }: { deal: DealView }) {
               Copy
             </button>
           </div>
+          {copied && <p role="status">Copied. Once you have sent it, log it under “Log a call”.</p>}
         </>
       )}
     </div>

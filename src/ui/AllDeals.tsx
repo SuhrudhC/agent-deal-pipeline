@@ -7,6 +7,7 @@ import { LIVE_STAGES, STAGE_LABEL, type Stage } from "@/domain/stages";
 import type { DealView } from "@/view/deal";
 import { dollars, plural } from "@/view/format";
 import { isClosingWithin } from "@/view/morning";
+import { useLightOnly } from "@/scene/highlight";
 import { PlainRow } from "./DealRowItem";
 
 type Chip = "attention" | "closing" | "stuck";
@@ -34,16 +35,25 @@ export function AllDeals({
   const wanted = search.trim().toLowerCase();
   const words = wanted.split(/\s+/);
   const digits = /^[\d\s()+.-]{4,}$/.test(wanted) ? wanted.replace(/\D/g, "") : null;
-  const found = deals.filter(
+  // Everything except the stage, so each stage can say how many it would show.
+  const matching = deals.filter(
     (deal) =>
       (words.every((word) => [deal.address, deal.seller, deal.place, deal.phone].join(" ").toLowerCase().includes(word)) ||
         (digits !== null && deal.phone.replace(/\D/g, "").includes(digits))) &&
       (agent === "" || deal.agent === agent) &&
       (chip !== "attention" || deal.reasons.length > 0) &&
       (chip !== "closing" || isClosingWithin(deal, today, 7)) &&
-      (chip !== "stuck" || stuckReason(deal) !== undefined) &&
-      (stage === "" || deal.facts.stage === stage),
+      (chip !== "stuck" || stuckReason(deal) !== undefined),
   );
+  const inStage = (value: Stage | "") => (value === "" ? matching : matching.filter((deal) => deal.facts.stage === value));
+  const found = inStage(stage);
+  useLightOnly(found.length === deals.length ? null : found.map((deal) => deal.id));
+  // A deal opened from here knows the way back to the same list.
+  const query = new URLSearchParams({
+    ...(stage && { stage }),
+    ...(agent && { agent }),
+    ...(chip === "stuck" && { stuck: "1" }),
+  }).toString();
   const toggle = (value: Chip) => setChip(chip === value ? null : value);
   const detail = (deal: DealView) =>
     [
@@ -56,6 +66,27 @@ export function AllDeals({
 
   return (
     <>
+      <div className="page-head">
+        <h1>
+          {chip === "stuck" && stage
+            ? `${found.length} stuck in ${STAGE_LABEL[stage]}.`
+            : everyone
+              ? "Every deal"
+              : "All your deals"}
+        </h1>
+        <p className="lede">
+          {chip === "stuck" && everyone
+            ? "Open one and ask what is holding it up."
+            : "Pick a stage, or search for a seller. A green dot means it is fine."}
+        </p>
+      </div>
+      <div className="stage-tabs" role="group" aria-label="Stage">
+        {(["", ...SECTIONS] as const).map((value) => (
+          <button key={value} aria-pressed={stage === value} onClick={() => setStage(value)}>
+            {value === "" ? "All" : STAGE_LABEL[value]} <span>{inStage(value).length}</span>
+          </button>
+        ))}
+      </div>
       <div className="filters">
         <input
           type="search"
@@ -84,14 +115,6 @@ export function AllDeals({
               ))}
             </select>
           )}
-          <select aria-label="Stage" value={stage} onChange={(event) => setStage(event.target.value as Stage | "")}>
-            <option value="">Any stage</option>
-            {SECTIONS.map((value) => (
-              <option key={value} value={value}>
-                {STAGE_LABEL[value]}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
       <p role="status" className="muted">
@@ -107,7 +130,7 @@ export function AllDeals({
             </h2>
             <ul className="rows">
               {here.map((deal) => (
-                <PlainRow key={deal.id} deal={deal} detail={detail(deal)} />
+                <PlainRow key={deal.id} deal={deal} detail={detail(deal)} from={query} />
               ))}
             </ul>
           </section>

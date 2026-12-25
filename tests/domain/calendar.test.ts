@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, centralDay, daysBetween, isDay, workingDaysBetween } from "../../src/domain/calendar";
+import { addDays, addWorkingDays, centralDay, daysBetween, isDay, workingDaysBetween } from "../../src/domain/calendar";
 
 describe("today is US Central", () => {
   it.each([
@@ -59,6 +59,16 @@ describe("counting days", () => {
     expect(isDay("2028-02-29")).toBe(true);
     for (const bad of ["2026-02-29", "2026-02-30", "2026-13-01", "2026-3-8", "", "tomorrow"]) {
       expect(isDay(bad), bad).toBe(false);
+    }
+  });
+});
+
+describe("looking ahead in working days", () => {
+  it("steps over Sunday, and matches how silence is counted", () => {
+    expect(addWorkingDays("2026-12-25", 1)).toBe("2026-12-26");
+    expect(addWorkingDays("2026-12-25", 2)).toBe("2026-12-28");
+    for (let count = 0; count < 15; count++) {
+      expect(workingDaysBetween("2026-12-25", addWorkingDays("2026-12-25", count))).toBe(count);
     }
   });
 });

@@ -15,7 +15,7 @@ export function LeadForm() {
 
   if (!open) {
     return (
-      <button className="button" onClick={() => setOpen(true)}>
+      <button className="button add-lead" onClick={() => setOpen(true)}>
         Add a lead
       </button>
     );

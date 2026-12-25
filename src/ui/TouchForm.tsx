@@ -22,6 +22,10 @@ const CHANNELS: { value: Channel; label: string }[] = [
   { value: "visit", label: "Visit" },
 ];
 
+const CALL_BACK = "Call back";
+/** "Call her back Thursday" is a plan, not only a date. */
+const callsBack = (note: string, today: Day) => /\bcall\b/i.test(note) && dayInText(note, today) !== null;
+
 /** Call, tap what happened, accept the suggested next step. Three taps when nothing needs typing. */
 export function TouchForm({ deal, today, onSaved }: { deal: DealView; today: Day; onSaved?: () => void }) {
   const { send, pending, problems } = useChange(deal);
@@ -31,6 +35,7 @@ export function TouchForm({ deal, today, onSaved }: { deal: DealView; today: Day
   const [what, setWhat] = useState("");
   const [due, setDue] = useState("");
   const [dueTouched, setDueTouched] = useState(false);
+  const [whatTouched, setWhatTouched] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const stage = deal.facts.stage;
   if (!isLive(stage)) return null;
@@ -38,7 +43,7 @@ export function TouchForm({ deal, today, onSaved }: { deal: DealView; today: Day
   const choose = (value: TouchOutcome) => {
     const step = suggestNextStep(stage, value, today, deal.facts.closingOn, deal.facts.nextStep);
     setOutcome(value);
-    setWhat(step.what);
+    if (!whatTouched) setWhat(callsBack(note, today) ? CALL_BACK : step.what);
     if (!dueTouched) setDue(dayInText(note, today) ?? step.due);
     setWaiting(false);
   };
@@ -46,8 +51,11 @@ export function TouchForm({ deal, today, onSaved }: { deal: DealView; today: Day
     setNote(text);
     const mentioned = dayInText(text, today);
     if (mentioned && !dueTouched) setDue(mentioned);
+    if (callsBack(text, today) && !whatTouched) setWhat(CALL_BACK);
   };
   const mentioned = dayInText(note, today);
+  const { closingOn } = deal.facts;
+  const afterClosing = closingOn !== null && closingOn >= today && due > closingOn;
 
   return (
     <form
@@ -60,6 +68,7 @@ export function TouchForm({ deal, today, onSaved }: { deal: DealView; today: Day
           setOutcome(null);
           setNote("");
           setDueTouched(false);
+          setWhatTouched(false);
           onSaved?.();
         });
       }}
@@ -102,9 +111,9 @@ export function TouchForm({ deal, today, onSaved }: { deal: DealView; today: Day
           </Field>
           <div className="pair">
             <Field label="Next step" problem={problems.nextStep}>
-              {(props) => <input {...props} value={what} onChange={(event) => setWhat(event.target.value)} />}
+              {(props) => <input {...props} value={what} onChange={(event) => { setWhat(event.target.value); setWhatTouched(true); }} />}
             </Field>
-            <Field label="When">
+            <Field label="When" problem={afterClosing ? `Closing is ${relativeDay(closingOn, today)}. Pick a day before it.` : undefined}>
               {(props) => (
                 <input
                   {...props}
