@@ -12,3 +12,6 @@ next-env.d.ts
 .DS_Store
 .vercel
 .playwright-mcp/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/review/
