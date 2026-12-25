@@ -36,11 +36,10 @@ export function TouchForm({ deal, today, onSaved }: { deal: DealView; today: Day
   if (!isLive(stage)) return null;
 
   const choose = (value: TouchOutcome) => {
-    const step = suggestNextStep(stage, value, today, deal.facts.closingOn);
+    const step = suggestNextStep(stage, value, today, deal.facts.closingOn, deal.facts.nextStep);
     setOutcome(value);
     setWhat(step.what);
-    setDue(step.due);
-    setDueTouched(false);
+    if (!dueTouched) setDue(dayInText(note, today) ?? step.due);
     setWaiting(false);
   };
   const writeNote = (text: string) => {
@@ -60,6 +59,7 @@ export function TouchForm({ deal, today, onSaved }: { deal: DealView; today: Day
         send({ type: "touched", channel, outcome, nextStep, ...(note ? { note } : {}) }, () => {
           setOutcome(null);
           setNote("");
+          setDueTouched(false);
           onSaved?.();
         });
       }}

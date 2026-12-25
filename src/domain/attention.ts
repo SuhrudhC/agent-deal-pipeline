@@ -149,7 +149,7 @@ function quiet(deal: DealFacts, stage: LiveStage, today: Day): Check {
   const allowance = silenceAllowance(deal, stage, today);
   const silent = quietDays(deal, today);
   if (allowance === null || silent <= allowance) return null;
-  return { kind: "quiet", text: `Nobody has spoken for ${days(silent)}` };
+  return { kind: "quiet", text: `Nobody has spoken for ${silent} working day${silent === 1 ? "" : "s"}` };
 }
 
 function closingSoon(deal: DealFacts, today: Day): Check {

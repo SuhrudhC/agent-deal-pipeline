@@ -32,6 +32,9 @@ export const TABLE = {
   blockHeight: 0.24,
 } as const;
 
+/** The mat lies slightly askew, as anything on a real desk does. */
+export const MAT_TURN = 0.055;
+
 /** The mat is larger than its lanes, so tools can lie on it without covering a deal. */
 export const MAT = { left: -6.6, right: 8.2, top: -7.4, thickness: 0.1 } as const;
 

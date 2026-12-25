@@ -70,12 +70,28 @@ describe("drafts the checker stops", () => {
     ["a claim about the title", "Good news, the lien is cleared."],
     ["a threat", "The bank will foreclose."],
     ["a guarantee", "Your price is guaranteed."],
+    ["a price that only starts like the right one", "We can do 312,500 for it."],
+    ["a promise about today after a thank you", "Thanks, you will have the money today."],
+    ["a promise about today after a call", "I called to say we will close today."],
+    ["margins", "The margins are thin here."],
+    ["flipping", "We are flipping it."],
     ["a mention that only looks agreed", "I can come by Thurs."],
   ])("%s", (_, text) => expect(draftProblems(text, facts)).not.toEqual([]));
 
   it("names every wrong amount and date, not only the first", () => {
     const found = draftProblems("We can do $290,000 or $295,000 on January 8 or January 9.", facts).join(" ");
     for (const wrong of ["$290,000", "$295,000", "January 8", "January 9"]) expect(found).toContain(wrong);
+  });
+
+  it("numbers from a note about our own estimates", () => {
+    const noted = { ...facts, mention: "arv 310, repairs 45" };
+    expect(draftProblems("It could be worth 310 once fixed up.", noted, true)).not.toEqual([]);
+    expect(draftProblems("Repairs will run 45.", noted, true)).not.toEqual([]);
+  });
+
+  it("but not the right price or a time Daniel offered", () => {
+    const noted = { ...facts, mention: "Friday at 5pm" };
+    expect(draftProblems("We can do 312,000 for it. Friday at 5pm?", noted, true)).toEqual([]);
   });
 
   it("any number the model made up", () => {

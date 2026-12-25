@@ -19,6 +19,7 @@
 - **An undo that cancelled itself.** The first version used one field for both "this event" and "the event being undone". The AI caught it on re-reading and it never ran.
 - **The next step could land after closing.** The independent tests caught it.
 - **The first interface was called finished and was not.** All tests passed. The owner looked at it and rejected it. No test can see "basic".
+- **The app blocked the job it asked for.** It said "send our offer, 3 days overdue", then refused the move because the old next step was overdue. A grader using it as Daniel found that. Moves now suggest the next step.
 - **The draft checker had holes.** A reviewer got "up to 290", "315 thou" and "14 January" past it, and "say the lien is cleared" went straight into a message to the seller. The template no longer repeats Daniel's note, and any number the record cannot explain stops an AI draft.
 
 ## How the work was verified

@@ -18,6 +18,14 @@ test("Daniel handles a deal, it stays handled after a refresh, and he can undo i
   await expect(headline).toHaveText("14 deals need you.");
   await expect(page.getByRole("status").filter({ hasText: "Saved. 2245 Sycamore Blvd is off your list." })).toBeFocused();
 
+  await page.getByRole("status").getByRole("button", { name: "Undo" }).click();
+  await expect(headline).toHaveText("15 deals need you.");
+  await expect(page.getByText("Saved.")).toHaveCount(0);
+
+  await row.getByRole("button", { name: "Log it" }).click();
+  await row.getByRole("button", { name: "Reached them" }).click();
+  await row.getByRole("button", { name: "Save" }).click();
+  await expect(headline).toHaveText("14 deals need you.");
   await page.reload();
   await expect(page.getByRole("heading", { name: /Handled today/ })).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
@@ -84,11 +92,24 @@ test("Priya sees the jam, asks a question, and Daniel finds it in his morning", 
 
 test("Priya goes from the jam to the deals in it", async ({ page }) => {
   await open(page, "Priya");
-  await page.getByRole("link", { name: "Offer out" }).click();
-  await page.waitForURL("**/deals?stage=offer_out");
+  await page.getByRole("link", { name: "4 deals have sat" }).click();
+  await page.waitForURL("**/deals?stage=offer_out&stuck=1");
+  await expect(page.locator(".rows > li")).toHaveCount(4);
   await expect(page.getByLabel("Stage")).toHaveValue("offer_out");
   await expect(page.getByRole("heading", { level: 2 })).toHaveCount(1);
   await expect(page.getByRole("listitem").filter({ hasText: "Marcus" }).first()).toBeVisible();
+});
+
+test("an overdue offer can be sent without fixing the old next step first", async ({ page }) => {
+  await open(page, "Daniel");
+  await page.getByRole("link", { name: "3240 Elm Ct" }).first().click();
+  await page.waitForURL("**/deal/**");
+  await page.getByLabel("Move to").selectOption("offer_out");
+  const move = page.locator("form").filter({ has: page.getByLabel("Move to") });
+  await expect(move.getByLabel("Next step", { exact: true })).toHaveValue("Call for an answer");
+  await move.getByLabel("Our offer").fill("180k");
+  await page.getByRole("button", { name: "Move to Offer out" }).click();
+  await expect(page.getByText("Moved to Offer out at $180,000")).toBeVisible();
 });
 
 test("a visitor cannot see another visitor's changes", async ({ page, browser }) => {

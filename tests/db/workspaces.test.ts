@@ -82,6 +82,14 @@ describe("limits on a public demo", () => {
     expect(added[0]?.facts).toEqual(replay(added[0]!.events));
   });
 
+  it("recognises a lead it already saved, even when the copy is now full", async () => {
+    const { id: workspaceId } = await createWorkspace(db, NOW);
+    const lead = { workspaceId, agent: "daniel", seller: "S", phone: "555-0199", address: "9 New St", askingPrice: 0, today: TODAY } as const;
+    for (let count = 61; count < 150; count++) await addLead(db, { ...lead, actionId: `lead-${count}` });
+    expect(await addLead(db, { ...lead, actionId: "one-too-many" })).toBeNull();
+    expect(await addLead(db, { ...lead, actionId: "lead-149" })).toBe("N-lead-149");
+  });
+
   it("stops AI drafts at the daily limit and starts again the next day", async () => {
     const { id } = await createWorkspace(db, NOW);
     for (let used = 0; used < 20; used++) expect(await claimDraft(db, id, TODAY)).toBe(true);

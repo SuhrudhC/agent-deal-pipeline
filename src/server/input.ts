@@ -1,9 +1,9 @@
+// Shapes and sizes only. Whether an action makes sense is for the rules in src/domain.
 import { z } from "zod";
 import { isDay } from "@/domain/calendar";
 import { CONTRACT_ITEMS } from "@/domain/deal";
 import { FELL_APART_REASONS, LIVE_STAGES } from "@/domain/stages";
 
-/** Shapes and sizes only. Whether an action makes sense is for the rules in src/domain. */
 /** Postgres refuses this character, so catch it here with words a person can act on. */
 const plain = z.string().refine((value) => !value.includes("\0"), "Remove the hidden character and try again.");
 const day = z.string().refine(isDay, "Pick a date.");

@@ -11,12 +11,17 @@ const oneOf = <T extends string>(known: Record<T, string>, value: unknown): T | 
 
 export default async function Deals({ searchParams }: PageProps<"/deals">) {
   const [{ mine, today, role }, query] = await Promise.all([getPageData(), searchParams]);
-  const start = { stage: oneOf<Stage>(STAGE_LABEL, query.stage), agent: oneOf<AgentId>(AGENTS, query.agent) };
+  const everyone = role === "manager";
+  const start = {
+    stage: oneOf<Stage>(STAGE_LABEL, query.stage),
+    agent: everyone ? oneOf<AgentId>(AGENTS, query.agent) : ("" as const),
+    stuck: query.stuck === "1",
+  };
   return (
     <>
       <h1>All deals</h1>
       <div className="panel">
-        <AllDeals key={`${start.stage} ${start.agent}`} deals={mine} today={today} everyone={role === "manager"} start={start} />
+        <AllDeals key={`${start.stage} ${start.agent} ${start.stuck}`} deals={mine} today={today} everyone={everyone} start={start} />
       </div>
     </>
   );

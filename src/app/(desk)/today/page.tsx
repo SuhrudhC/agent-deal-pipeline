@@ -25,6 +25,9 @@ export default async function Today() {
           {longDay(today)}. {handled.length > 0 && `${handled.length} handled today. `}
           {fine > 0 && `The other ${plural(fine, "live deal is", "live deals are")} fine.`}
         </p>
+        <a className="to-mat" href="#mat">
+          See them on the mat
+        </a>
         <LeadForm />
         {toDo.length === 0 && (
           <p>Everyone has heard from you and has a next step. Add a lead, or look over all your deals.</p>

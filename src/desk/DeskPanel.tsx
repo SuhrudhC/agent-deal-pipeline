@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useParams, usePathname } from "next/navigation";
-import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { DEMO_AGENT, type AgentId } from "@/domain/agents";
 import type { AttentionReason } from "@/domain/attention";
 import type { Actor } from "@/domain/events";
@@ -22,7 +22,7 @@ export interface DeskDeal extends MatDeal {
 
 const DealDesk = dynamic(() => import("./DealDesk"), { ssr: false });
 
-/** If the 3D fails for any reason, the flat drawing stays and the app carries on. */
+/** If the 3D fails for any reason, the photo of the desk stays and the app carries on. */
 export class Guard extends Component<{ children: ReactNode; onFail: () => void }, { failed: boolean }> {
   override state = { failed: false };
   static getDerivedStateFromError() {
@@ -44,8 +44,38 @@ function clearFrame(): Frame | null {
   if (!window.matchMedia(WIDE).matches) return null;
   const panel = Math.min(Math.max(window.innerWidth * 0.35, 420), 540);
   const x = panel + 72;
-  const y = Math.min(window.innerWidth * 0.086, 160) + 84;
+  const y = Math.min(window.innerWidth * 0.076, 160) + 92;
   return { x, y, width: Math.max(window.innerWidth - x - 64, 200), height: Math.max(window.innerHeight - y - 44, 200) };
+}
+
+/** On a phone the desk is a picture in the page. It loads only when scrolled near. */
+function useBoxFrame(wanted: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [frame, setFrame] = useState<Frame | null>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (!wanted || !element) return;
+    let near = false;
+    const measure = () => {
+      if (near) setFrame({ x: 6, y: 10, width: element.clientWidth - 12, height: element.clientHeight - 16 });
+    };
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        near ||= entry?.isIntersecting === true;
+        measure();
+      },
+      { rootMargin: "500px" },
+    );
+    const resize = new ResizeObserver(measure);
+    watch.observe(element);
+    resize.observe(element);
+    return () => {
+      watch.disconnect();
+      resize.disconnect();
+      setFrame(null);
+    };
+  }, [wanted]);
+  return { ref, frame };
 }
 
 export function DeskPanel({ deals, role, jam }: { deals: DeskDeal[]; role: Actor; jam: { stage: LiveStage; stuck: number } | null }) {
@@ -69,27 +99,36 @@ export function DeskPanel({ deals, role, jam }: { deals: DeskDeal[]; role: Actor
     return () => window.removeEventListener("resize", measure);
   }, []);
 
+  const box = useBoxFrame(frame === null);
+  const scene = (into: Frame, light: boolean) => (
+    <div className={`scene-stage ${ready ? "ready" : ""}`}>
+      <Guard onFail={onLost}>
+        <DealDesk
+          deals={shown}
+          selected={id ? decodeURIComponent(id) : null}
+          view={team ? "team" : "mine"}
+          jam={jam}
+          frame={into}
+          light={light}
+          onReady={onReady}
+          onLost={onLost}
+        />
+      </Guard>
+    </div>
+  );
+
   const past = shown.filter((deal) => deal.days > deal.limit);
   return (
     <aside className="scene" aria-label="The mat">
       <div className="scene-photo dim" />
       {frame ? (
-        <div className={`scene-stage ${ready ? "ready" : ""}`}>
-          <Guard onFail={onLost}>
-            <DealDesk
-              deals={shown}
-              selected={id ? decodeURIComponent(id) : null}
-              view={team ? "team" : "mine"}
-              jam={jam}
-              frame={frame}
-              onReady={onReady}
-              onLost={onLost}
-            />
-          </Guard>
-        </div>
+        scene(frame, false)
       ) : (
-        <div className="scene-flat">
-          <MatDrawing deals={shown} />
+        <div className="scene-flat" id="mat">
+          <div className="scene-box" ref={box.ref}>
+            {!ready && <MatDrawing deals={shown} />}
+            {box.frame && scene(box.frame, true)}
+          </div>
           <p>
             Each house is a live deal. The further down, the longer since anyone spoke.
             {past.length > 0 && ` Off the mat: ${past.map((deal) => deal.address).join(", ")}.`}

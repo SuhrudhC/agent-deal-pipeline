@@ -795,3 +795,84 @@ The export is missing some of your messages, including the one that triggered th
 Messages you sent while I was working are stored in a separate record type. I'll include those and slash commands.
 
 - _Bash_ Include queued messages in the history export and recheck for private details
+- _Bash_ Link the history, commit and push
+
+**Claude** (2026-12-25 07:47 UTC)
+
+You were right that the first version was basic. I've rebuilt the interface, and the new one is live: **https://agent-deal-pipeline-taupe.vercel.app**
+
+**The recreation:** the site I copied is [Oryzo by Lusion](https://oryzo.ai/), and I tuned mine against screenshots of it. The whole app now sits on one realistic 3D desk with oak, a printed cutting mat, cork, tools and window light, under very large cream type. None of their code, text, logo, fonts or images are used.
+- **Landing page:** scrolling tells the story. A cork house slides toward the edge, falls onto the wood, and comes back when someone reaches the seller.
+- **In the app:** each house is a live deal, and its position is real data. Opening a deal flies the camera to its house. Priya's view lights up the stage where deals are stuck.
+- **Phones:** the landing page has a lighter 3D version. App pages use a still photo and a flat drawing of the mat.
+
+**Also fixed:** the serious problems from the two earlier reviews.
+- The most urgent deal can now be fixed from its row in the list.
+- Saving shows a notice with Undo.
+- Prices like "150k" are understood.
+- Priya can click a stage or agent to see the deals behind it.
+- The check on drafted messages is much stricter.
+
+**Tested:** all 385 rule and database tests and 14 browser tests pass. On the live site, changes made before a redeploy were still there afterwards. The landing scene loads in about 1.1 seconds on this Mac.
+
+**Still running:** three neutral reviewers are checking the live app against the rubric, the design against Oryzo, and the new code. I'll fix what they find.
+
+**Only you can do these:**
+- **AI drafts:** add a card in Vercel's AI Gateway settings to unlock its free credit. Until then, drafts come from a template that is labelled as one.
+- **Repo access:** invite the reviewers, since the repo is private.
+- **Submission:** record the video, write "What I did without AI" in `AI_LOG.md`, and fill in your personal details and hours.
+
+
+**Claude** (2026-12-25 07:54 UTC)
+
+The code reviewer's findings are concrete, and most were reproduced. I'm fixing all of them, with a test for each rule.
+
+- _Bash_ Fix the reviewer's findings with tests, then run both suites together
+
+**Claude** (2026-12-25 07:55 UTC)
+
+Phone passes the same flow. On desktop, the software renderer animates the 3D during the test and eats the 20-second limit. Let me confirm that's the cause and not a covered button.
+
+- _Bash_ 
+- _Bash_ Apply the art director's fixes to the scene and type
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/l0.jpg
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/a.jpg
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/b.jpg
+- _Bash_ Fix the visual regressions and the grader's findings
+- _Bash_ Finish the next-step link and write a phone check
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/a.jpg
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/b.jpg
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/m.jpg
+- _Bash_ Lighten the shade and briefly hide houses for a clean photo
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ Restore the scene, save photos, update documents, run every check in parallel
+- _Bash_ Split the 3D test out, tidy the type scale, rerun browser tests
+- _Bash_ 
+- _Bash_ Fix the test's field lookup and rerun all tests
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/photo-desk.png
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/photo-wide.png
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/photo-tall.png
+
+**Claude** (2026-12-25 08:03 UTC)
+
+All 399 unit and 17 browser tests pass, and the new stills look right. Next is the production build, a last look at the landing shots, and a check of the documents.
+
+- _Bash_ 
+- _ToolSearch_ 
+- _mcp__plugin_playwright_playwright__browser_run_code_unsafe_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/l1.jpg
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/l4.jpg
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/n-today.jpg
+- _Bash_ Make a production build to check it
+
+**Claude** (2026-12-25 08:04 UTC)
+
+The build passes and every view looks right. Next I'll update the project memory, re-export the AI history, check it for private details, then commit and deploy.
+
+- _Bash_ Update project memory, export AI history, scan for private details

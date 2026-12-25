@@ -1,7 +1,7 @@
 import { LIVE_STAGES, STAGE_LABEL } from "@/domain/stages";
 import { TABLE, depthOf, laneCentre, limitEdge, placeDeals, tableEdge, type MatDeal } from "./placement";
 
-/** The same mat, drawn flat. Used on phones, while the 3D loads, and where WebGL is missing. */
+/** The same mat, drawn flat. Phones see it until the 3D is ready, and keep it where 3D cannot run. */
 export function MatDrawing({ deals }: { deals: MatDeal[] }) {
   const { blockWidth: w, blockDepth: d } = TABLE;
   const matLeft = -5.6;

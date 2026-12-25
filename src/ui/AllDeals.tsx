@@ -9,8 +9,10 @@ import { dollars, plural } from "@/view/format";
 import { isClosingWithin } from "@/view/morning";
 import { PlainRow } from "./DealRowItem";
 
-type Chip = "attention" | "closing";
+type Chip = "attention" | "closing" | "stuck";
 const SECTIONS: Stage[] = [...LIVE_STAGES, "closed", "fell_apart"];
+
+const stuckReason = (deal: DealView) => deal.reasons.find((reason) => reason.kind === "stuck");
 
 /** `everyone` is Priya's version: names on each row and a filter by agent. */
 export function AllDeals({
@@ -22,22 +24,24 @@ export function AllDeals({
   deals: DealView[];
   today: Day;
   everyone: boolean;
-  start: { stage: Stage | ""; agent: AgentId | "" };
+  start: { stage: Stage | ""; agent: AgentId | ""; stuck: boolean };
 }) {
   const [search, setSearch] = useState("");
-  const [chip, setChip] = useState<Chip | null>(null);
+  const [chip, setChip] = useState<Chip | null>(start.stuck ? "stuck" : null);
   const [stage, setStage] = useState<Stage | "">(start.stage);
   const [agent, setAgent] = useState<AgentId | "">(start.agent);
 
   const wanted = search.trim().toLowerCase();
+  const words = wanted.split(/\s+/);
   const digits = /^[\d\s()+.-]{4,}$/.test(wanted) ? wanted.replace(/\D/g, "") : null;
   const found = deals.filter(
     (deal) =>
-      ([deal.address, deal.seller, deal.place, deal.phone].some((text) => text.toLowerCase().includes(wanted)) ||
+      (words.every((word) => [deal.address, deal.seller, deal.place, deal.phone].join(" ").toLowerCase().includes(word)) ||
         (digits !== null && deal.phone.replace(/\D/g, "").includes(digits))) &&
       (agent === "" || deal.agent === agent) &&
       (chip !== "attention" || deal.reasons.length > 0) &&
       (chip !== "closing" || isClosingWithin(deal, today, 7)) &&
+      (chip !== "stuck" || stuckReason(deal) !== undefined) &&
       (stage === "" || deal.facts.stage === stage),
   );
   const toggle = (value: Chip) => setChip(chip === value ? null : value);
@@ -45,7 +49,7 @@ export function AllDeals({
     [
       everyone ? deal.agentName : deal.seller,
       deal.value.amount > 0 ? `${dollars(deal.value.amount)} ${deal.value.basis}` : "price not known",
-      deal.reasons[0]?.text,
+      (chip === "stuck" ? stuckReason(deal) : deal.reasons[0])?.text,
     ]
       .filter(Boolean)
       .join(", ");
@@ -66,6 +70,9 @@ export function AllDeals({
           </button>
           <button aria-pressed={chip === "closing"} onClick={() => toggle("closing")}>
             Closing this week
+          </button>
+          <button aria-pressed={chip === "stuck"} onClick={() => toggle("stuck")}>
+            Stuck
           </button>
           {everyone && (
             <select aria-label="Agent" value={agent} onChange={(event) => setAgent(event.target.value as AgentId | "")}>

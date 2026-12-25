@@ -98,6 +98,11 @@ export async function addLead(
     nextStep: { what: "First call", due: today },
   };
   return db.transaction(async (tx) => {
+    const [saved] = await tx
+      .select({ id: deals.id })
+      .from(deals)
+      .where(and(eq(deals.workspaceId, workspaceId), eq(deals.id, id)));
+    if (saved) return id;
     const [total] = await tx
       .select({ value: count() })
       .from(deals)

@@ -28,11 +28,18 @@ export function useHouse() {
     height: "/desk/cork-height.webp",
   });
   return useMemo(() => {
-    const rimShape = trace(new Shape(), 0);
-    rimShape.holes.push(trace(new Path(), 0.075));
-    const soft = { bevelEnabled: true, bevelSize: 0.016, bevelThickness: 0.016, bevelSegments: 3 };
-    const rim = new ExtrudeGeometry(rimShape, { depth: TABLE.blockHeight - 0.032, ...soft });
-    const floor = new ExtrudeGeometry(trace(new Shape(), 0.06), { depth: TABLE.blockHeight * 0.55, bevelEnabled: false });
+    // The rounded edge grows outward from the outline on both sides, so draw the rim thinner by that much.
+    const round = 0.032;
+    const rimShape = trace(new Shape(), round);
+    rimShape.holes.push(trace(new Path(), 0.09 - round));
+    const rim = new ExtrudeGeometry(rimShape, {
+      depth: TABLE.blockHeight - round * 2,
+      bevelSize: round,
+      bevelThickness: round,
+      bevelSegments: 6,
+    });
+    rim.translate(0, 0, round);
+    const floor = new ExtrudeGeometry(trace(new Shape(), 0.06), { depth: TABLE.blockHeight * 0.28, bevelEnabled: false });
     const geometry = mergeGeometries([rim, floor]);
     geometry.rotateX(-Math.PI / 2);
     for (const texture of [color, normal, height]) {

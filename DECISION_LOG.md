@@ -28,7 +28,7 @@ Daniel is a real estate agent with about thirty live deals spread over a spreads
 
 ## Assumptions
 
-- **The quiet limits.** Lead 2 working days, Evaluating 3, Offer out 2, Negotiating 2, Under contract 5, then 2 in the final week. I found no good benchmark for calling back after an offer. If they are wrong, one file changes.
+- **The quiet limits.** Lead 2 working days, Evaluating 3, Offer out 2, Negotiating 2, Under contract 5, then 2 in the final week. I found no good benchmark for calling back after an offer. If they are wrong, one file changes. While a next step is still ahead, the list waits for twice the limit before calling a deal quiet, because it has a plan.
 - **Agents work Monday to Saturday.** If not, one function changes.
 - **Daniel buys homes from owners for investors.** If he mainly listed homes for sale, the stages and the draft checker would change.
 - **Repair and resale figures are estimates.** They are labelled that way and never reach a seller.

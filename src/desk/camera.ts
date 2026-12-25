@@ -1,4 +1,5 @@
 import { type PerspectiveCamera, Vector3 } from "three";
+import { MAT_TURN } from "./placement";
 
 /** Where the camera stands, described the way a photographer would. */
 export interface Shot {
@@ -20,6 +21,11 @@ export interface Frame {
   width: number;
   height: number;
 }
+
+const UP = new Vector3(0, 1, 0);
+
+/** From a place on the turned mat to a place in the scene. */
+export const inScene = (x: number, y: number, z: number) => new Vector3(x, y, z).applyAxisAngle(UP, MAT_TURN);
 
 export const FIELD_OF_VIEW = 26;
 const RADIANS = Math.PI / 180;

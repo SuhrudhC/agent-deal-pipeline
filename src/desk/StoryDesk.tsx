@@ -4,8 +4,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { easing } from "maath";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { MathUtils, Vector3, type Group } from "three";
-import type { Shot } from "./camera";
-import { Desk, MAT_TURN, useStill } from "./Desk";
+import { inScene, type Shot } from "./camera";
+import { Desk, useStill } from "./Desk";
 import { Pin, useHouse } from "./House";
 import { MAT, depthOf, laneCentre } from "./placement";
 import { Rig } from "./Rig";
@@ -13,8 +13,6 @@ import { Lens } from "./Surroundings";
 
 /** The story's one house sits under Under contract, next to the knife. */
 const LANE = laneCentre(4);
-const UP = new Vector3(0, 1, 0);
-const inScene = (x: number, y: number, z: number) => new Vector3(x, y, z).applyAxisAngle(UP, MAT_TURN);
 const { lerp, smoothstep } = MathUtils;
 
 /** Houses that join it at the end: lane, and share of the silence limit used. */
@@ -42,13 +40,16 @@ function heroPose(step: number) {
   };
 }
 
+/** The light goes as the deal falls, and comes back with it. */
+const duskAt = (step: number) => smoothstep(step, 1.3, 1.95) * (1 - smoothstep(step, 2.35, 3));
+
 interface View extends Omit<Shot, "at"> {
   /** Offset from the house, except in the last view, which is of the whole mat. */
   at: readonly [number, number, number];
 }
 
 const WIDE_VIEWS: readonly View[] = [
-  { at: [1.05, 0, 0.05], distance: 10, tilt: 82, turn: -3, focus: 5 },
+  { at: [1.05, 0, 0.3], distance: 10, tilt: 82, turn: -3, focus: 5 },
   { at: [-1, 0, 0], distance: 8, tilt: 32, turn: 30, focus: 2.6 },
   { at: [1.45, 0, 0.1], distance: 8.4, tilt: 24, turn: -28, focus: 2.4 },
   { at: [-1.6, 0, 0.2], distance: 9, tilt: 44, turn: 16, focus: 3 },
@@ -162,7 +163,7 @@ export default function StoryDesk({ onReady, onLost }: { onReady: () => void; on
   const views = tall ? TALL_VIEWS : WIDE_VIEWS;
   const shot = () => viewAt(views, step.current);
   return (
-    <Desk onReady={onReady} onLost={onLost}>
+    <Desk onReady={onReady} onLost={onLost} dusk={() => duskAt(step.current)}>
       <Actors step={step} still={still} />
       <Rig shot={shot} frame={frame} still={still} speed={0.12} />
       <Lens focus={() => new Vector3(...shot().at)} range={() => shot().focus} still={still} light={tall} />

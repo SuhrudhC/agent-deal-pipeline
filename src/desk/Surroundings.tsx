@@ -17,9 +17,21 @@ import { type DepthOfFieldEffect, ToneMappingMode } from "postprocessing";
 import { MAT, limitEdge, tableEdge } from "./placement";
 import { matGrain, matPrint, windowLight, type Fonts } from "./textures";
 
-/** Late sun through a window: one warm, low, patterned key light and a soft cool room. */
-export function Light() {
+const SUN = 5.4;
+const ROOM = 0.95;
+
+/**
+ * Late sun through a window: one warm, low, patterned key light and a soft cool room.
+ * `dusk` runs from 0 to 1. At 1 the sun is nearly gone.
+ */
+export function Light({ dusk }: { dusk?: (() => number) | undefined }) {
   const sun = useRef<SpotLight>(null);
+  useFrame(({ scene }) => {
+    if (!dusk || !sun.current) return;
+    const dark = dusk();
+    sun.current.intensity = SUN * (1 - dark * 0.55);
+    scene.environmentIntensity = ROOM * (1 - dark * 0.6);
+  });
   const pattern = useMemo(windowLight, []);
   useLayoutEffect(() => {
     const light = sun.current;
@@ -35,7 +47,7 @@ export function Light() {
         angle={0.5}
         penumbra={0.35}
         decay={0}
-        intensity={5.4}
+        intensity={SUN}
         color="#fff0de"
         map={pattern}
         castShadow
@@ -44,9 +56,10 @@ export function Light() {
         shadow-camera-far={44}
         shadow-bias={-0.0003}
         shadow-normalBias={0.02}
-        shadow-radius={9}
+        shadow-radius={5}
+        shadow-blurSamples={16}
       />
-      <Environment frames={1} resolution={128} environmentIntensity={0.95}>
+      <Environment frames={1} resolution={128} environmentIntensity={ROOM}>
         <color attach="background" args={["#4a423c"]} />
         <Lightformer form="rect" intensity={5} color="#fff3e4" position={[-6, 5, -4]} scale={[6, 5, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={1.4} color="#cfe0ff" position={[7, 6, 3]} scale={[8, 4, 1]} target={[0, 0, 0]} />
@@ -77,6 +90,12 @@ export function DeskTop() {
       texture.rotation = Math.PI / 2;
     }
   }, [color, normal, rough]);
+  const floor = useMemo(() => {
+    const boards = color.clone();
+    boards.repeat.set(9, 6);
+    boards.rotation = 0;
+    return boards;
+  }, [color]);
   const top = useMemo(() => {
     const outline = new Shape();
     outline.moveTo(-40, -(tableEdge + 0.62));
@@ -90,9 +109,15 @@ export function DeskTop() {
     return geometry;
   }, []);
   return (
-    <mesh geometry={top} receiveShadow castShadow>
-      <meshStandardMaterial map={color} normalMap={normal} roughnessMap={rough} color="#f3e4d6" roughness={0.95} envMapIntensity={0.7} />
-    </mesh>
+    <>
+      <mesh geometry={top} receiveShadow castShadow>
+        <meshStandardMaterial map={color} normalMap={normal} roughnessMap={rough} color="#f3e4d6" roughness={0.95} envMapIntensity={0.7} />
+      </mesh>
+      <mesh position={[0, -9, 20]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[120, 70]} />
+        <meshStandardMaterial map={floor} color="#6b4a34" roughness={1} envMapIntensity={0.35} />
+      </mesh>
+    </>
   );
 }
 

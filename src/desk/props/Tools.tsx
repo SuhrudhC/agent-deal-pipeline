@@ -2,6 +2,7 @@
 
 import { RoundedBox, useGLTF } from "@react-three/drei";
 import { useMemo } from "react";
+import { matGrain } from "../textures";
 import { CatmullRomCurve3, ExtrudeGeometry, Mesh, Shape, TubeGeometry, Vector3 } from "three";
 import type { ThreeElements } from "@react-three/fiber";
 
@@ -38,12 +39,13 @@ export function Pencil(props: Placing) {
 
 /** A smooth cream pen. */
 export function Stylus(props: Placing) {
+  const worn = useMemo(matGrain, []);
   const lie: [number, number, number] = [0, 0, -Math.PI / 2];
   return (
     <group {...props}>
       <mesh rotation={lie} castShadow receiveShadow>
         <capsuleGeometry args={[0.17, 4.2, 12, 32]} />
-        <meshPhysicalMaterial color="#efe0c6" roughness={0.42} clearcoat={0.35} clearcoatRoughness={0.4} />
+        <meshPhysicalMaterial color="#efe0c6" bumpMap={worn} bumpScale={0.5} roughnessMap={worn} roughness={0.8} clearcoat={0.35} clearcoatRoughness={0.4} />
       </mesh>
       <mesh position={[2.55, 0, 0]} rotation={lie} castShadow>
         <coneGeometry args={[0.155, 0.75, 32]} />
@@ -63,6 +65,7 @@ export function Stylus(props: Placing) {
 
 /** Snap-off knife, for the mat it lies on. */
 export function Cutter(props: Placing) {
+  const worn = useMemo(matGrain, []);
   const { body, blade } = useMemo(() => {
     const outline = new Shape();
     outline.moveTo(-2, -0.27);
@@ -94,7 +97,7 @@ export function Cutter(props: Placing) {
   return (
     <group {...props}>
       <mesh geometry={body} castShadow receiveShadow>
-        <meshPhysicalMaterial color="#e08a35" roughness={0.38} clearcoat={0.4} clearcoatRoughness={0.3} />
+        <meshPhysicalMaterial color="#d98a40" bumpMap={worn} bumpScale={0.7} roughnessMap={worn} roughness={0.75} clearcoat={0.4} clearcoatRoughness={0.3} />
       </mesh>
       <mesh geometry={blade} position={[0, 0.13, 0]} castShadow receiveShadow>
         <meshStandardMaterial color="#c9cdd0" roughness={0.24} metalness={1} />

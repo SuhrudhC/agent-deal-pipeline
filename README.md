@@ -36,7 +36,7 @@ The full list is in [DECISION_LOG.md](DECISION_LOG.md). The top three:
 
 - **Next.js and TypeScript on Vercel.** Pages render on the server. Changes go through one server action.
 - **Postgres on Neon** through Drizzle, with PGlite, a Postgres that runs in process, for local work and tests.
-- **three.js** through react-three-fiber for the mat. It loads after the page works. In the app, phones get a flat drawing from the same numbers, and a photo of the desk stands in wherever 3D cannot run.
+- **three.js** through react-three-fiber for the mat. It loads after the page works. On phones it is a picture below the list, loaded only when scrolled near. Where 3D cannot run, a flat drawing or a photo stands in.
 
 ```
 src/domain   the rules. Pure functions: no database, no React, no clock
@@ -55,7 +55,7 @@ Cost at this scale: $0 a month on the free plans of Vercel and Neon.
 Needs Node 22.18 or newer.
 
 ```bash
-git clone https://github.com/SuhrudhC/agent-deal-pipeline.git
+git clone https://github.com/SuhrudhC/agent-deal-pipeline.git   # private: ask the owner for access
 cd agent-deal-pipeline
 npm install
 npm run dev
@@ -76,7 +76,7 @@ To deploy: `vercel link`, `vercel integration add neon`, `vercel deploy --prod`.
 ```bash
 npm test                                          # rules, database, seed data
 npx playwright install chromium --only-shell      # once
-npm run test:e2e                                  # seven flows, desktop and phone
+npm run test:e2e                                  # eight flows, desktop and phone, and the 3D desk
 ```
 
 - **Rules:** every stage gate, quiet limit, ranking and undo. Most were written by an agent that saw the plan and not the code.
@@ -91,6 +91,7 @@ npm run test:e2e                                  # seven flows, desktop and pho
 ## Known limitations
 
 - The limits (2 quiet days for a lead, and so on) are judgment, not data. They live in one file, `src/domain/stages.ts`.
+- **The mat and the list use the limit differently.** The mat shows quiet days against the plain limit. The list allows twice that while a next step is still ahead, because a deal with a plan is not neglected. So a house can sit on the wood without a flag.
 - There is no real login. Anyone with a copy's link can change that copy.
 - You can be Daniel or Priya. The other agents exist so Priya has a team to read.
 - Holidays count as working days.

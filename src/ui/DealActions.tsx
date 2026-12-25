@@ -12,6 +12,7 @@ import {
   type FellApartReason,
   type Stage,
 } from "@/domain/stages";
+import { suggestNextStep } from "@/domain/suggest";
 import type { MoveRequest } from "@/domain/transitions";
 import type { DealView } from "@/view/deal";
 import { dollars, longDay, relativeDay } from "@/view/format";
@@ -59,7 +60,7 @@ export function MoveForm({ deal, today }: Props) {
       closingOn: text("closingOn"),
       funded: form.funded === "yes" ? true : undefined,
       theyContactedUs: form.theyContactedUs === "yes" ? true : undefined,
-      nextStep: live && form.what ? { what: form.what, due: form.due || today } : undefined,
+      nextStep: live ? { what: form.what ?? "", due: form.due || today } : undefined,
     };
     const misread = Object.fromEntries(
       ["offerPrice", "agreedPrice"].flatMap((name) => {
@@ -115,8 +116,12 @@ export function MoveForm({ deal, today }: Props) {
         {(props) => (
           <select {...props} value={to} onChange={(event) => {
               // What was typed for one stage must not travel along to another.
-              setTo(event.target.value as Stage | "");
-              setForm({});
+              const next = event.target.value as Stage | "";
+              setTo(next);
+              if (next !== "" && isLive(next)) {
+                const { what, due } = suggestNextStep(next, "reached", today, null);
+                setForm({ what, due });
+              } else setForm({});
               setUnread({});
             }}>
             <option value="">Pick a stage</option>
@@ -160,10 +165,17 @@ export function MoveForm({ deal, today }: Props) {
       )}
       {reopening && facts.fellApart?.reason === "do_not_contact" && live && check("theyContactedUs", "They contacted us")}
       {live && (
-        <div className="pair">
-          {input("what", facts.nextStep ? "New next step, or leave as it is" : "Next step", "text", problems.nextStep)}
-          {input("due", "When", "date")}
-        </div>
+        <>
+          <div className="pair">
+            {input("what", "Next step", "text", problems.nextStep)}
+            {input("due", "When", "date")}
+          </div>
+          {facts.nextStep && (
+            <p className="hint">
+              Replaces: {facts.nextStep.what}, {relativeDay(facts.nextStep.due, today)}.
+            </p>
+          )}
+        </>
       )}
       {to !== "" && (
         <>
@@ -181,11 +193,16 @@ export function ContractChecklist({ deal, today, readOnly, onSaved }: Props & { 
   const { send, pending, problems } = useChange(deal);
   const [closingOn, setClosingOn] = useState("");
   const [reason, setReason] = useState("");
+  const [ticked, setTicked] = useState<ContractItemKind | null>(null);
   const items = Object.keys(CONTRACT_ITEMS).flatMap(
     (kind) => deal.facts.contractItems.find((item) => item.kind === kind) ?? [],
   );
   const save = (kind: ContractItemKind, due: Day, done: boolean) =>
-    due && send({ type: "contract_item_set", kind, due, done }, onSaved);
+    due &&
+    send({ type: "contract_item_set", kind, due, done }, () => {
+      setTicked(done ? kind : null);
+      onSaved?.();
+    });
   return (
     <section>
       <h2>Contract</h2>
@@ -220,6 +237,19 @@ export function ContractChecklist({ deal, today, readOnly, onSaved }: Props & { 
           </li>
         ))}
       </ul>
+      {ticked && deal.facts.nextStep && (
+        <div className="stack">
+          <p>
+            <strong>{CONTRACT_ITEMS[ticked]} is done.</strong> Is the next step still right?
+          </p>
+          <NextStepForm
+            key={`${deal.facts.nextStep.what} ${deal.facts.nextStep.due}`}
+            deal={deal}
+            today={today}
+            onSaved={() => setTicked(null)}
+          />
+        </div>
+      )}
       {!readOnly && (
         <details>
           <summary>Change the closing date</summary>
@@ -286,7 +316,7 @@ export function WordsForm({
   );
 }
 
-export function NextStepForm({ deal, today }: Props) {
+export function NextStepForm({ deal, today, onSaved }: Props & { onSaved?: () => void }) {
   const { send, pending, problems } = useChange(deal);
   const step = deal.facts.nextStep;
   const [what, setWhat] = useState(step?.what ?? "");
@@ -296,7 +326,7 @@ export function NextStepForm({ deal, today }: Props) {
       className="stack"
       onSubmit={(event) => {
         event.preventDefault();
-        send({ type: "next_step_set", nextStep: { what, due } });
+        send({ type: "next_step_set", nextStep: { what, due } }, onSaved);
       }}
     >
       <div className="pair">

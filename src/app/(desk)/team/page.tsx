@@ -18,6 +18,7 @@ export default async function Team() {
   const closings = deals.filter((deal) => isClosingWithin(deal, today, 7));
   const questions = deals.filter((deal) => deal.facts.openQuestion !== null);
   const { jam } = team;
+  const stuckWords = jam && plural(jam.stuck, "deal has sat", "deals have sat");
   // Daniel can read this page, but only opens his own deals.
   const manager = role === "manager";
   const canOpen = (agent: string) => manager || agent === DEMO_AGENT;
@@ -28,8 +29,17 @@ export default async function Team() {
       <div className="panel">
         <p className="lede">
           {plural(live.length, "live deal")}, {flagged} need a hand.
-          {jam && ` ${plural(jam.stuck, "deal has", "deals have")} sat in ${STAGE_LABEL[jam.stage]} past the ${STAGE_LIMITS[jam.stage].stageDays} day limit.`}
+          {jam && (
+            <>
+              {" "}
+              {manager ? <Link href={`/deals?stage=${jam.stage}&stuck=1`}>{stuckWords}</Link> : stuckWords} in{" "}
+              {STAGE_LABEL[jam.stage]} past the {STAGE_LIMITS[jam.stage].stageDays} day limit.
+            </>
+          )}
         </p>
+        <a className="to-mat" href="#mat">
+          See them on the mat
+        </a>
         <p>
           <strong>This week:</strong> {weekWords(team.changes)}
         </p>
@@ -56,7 +66,7 @@ export default async function Team() {
         <section>
           <h2>By stage</h2>
           <div className="table-scroll" tabIndex={0} role="region" aria-label="Pipeline by stage">
-            <table>
+            <table className="stages">
               <thead>
                 <tr>
                   <th scope="col">Stage</th>
@@ -74,16 +84,16 @@ export default async function Team() {
                     <th scope="row">
                       {manager ? <Link href={`/deals?stage=${stage.stage}`}>{STAGE_LABEL[stage.stage]}</Link> : STAGE_LABEL[stage.stage]}
                     </th>
-                    <td className="num">{stage.count}</td>
-                    <td className="num">{stage.needAttention}</td>
-                    <td className="num">{stage.stuck}</td>
-                    <td>{moneyWords(stage.value)}</td>
-                    <td>
+                    <td data-label="Live" className="num">{stage.count}</td>
+                    <td data-label="Need a hand" className="num">{stage.needAttention}</td>
+                    <td data-label="Stuck" className="num">{stage.stuck}</td>
+                    <td data-label="Value">{moneyWords(stage.value)}</td>
+                    <td data-label="Move on">
                       {stage.conversion.rate === null
                         ? "Too early"
                         : `${Math.round(stage.conversion.rate * 100)}%, ${stage.conversion.advanced} of ${stage.conversion.decided}`}
                     </td>
-                    <td>
+                    <td data-label="Average stay">
                       {stage.averageDays.days === null
                         ? "Too early"
                         : `${stage.averageDays.days.toFixed(1)} days, from ${stage.averageDays.stays}`}
@@ -94,7 +104,7 @@ export default async function Team() {
             </table>
           </div>
           <p className="hint">
-            “Move on” counts deals that advanced against those that fell apart there. Deals still in the
+            “Stuck” means longer in the stage than its limit. “Move on” counts deals that advanced against those that fell apart there. Deals still in the
             stage are left out. Signed, offered and asking money are never added together.
           </p>
         </section>

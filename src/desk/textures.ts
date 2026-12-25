@@ -37,7 +37,7 @@ export function matPrint(fonts: Fonts): Texture {
   const texture = canvas(x(MAT.right), y(limitEdge), (ctx) => {
     const { width: w, height: h } = ctx.canvas;
     const random = seeded(7);
-    ctx.fillStyle = "#24604a";
+    ctx.fillStyle = "#2c4f43";
     ctx.fillRect(0, 0, w, h);
     for (let speck = 0; speck < 60000; speck++) {
       ctx.fillStyle = random() > 0.5 ? "rgb(255 255 255 / 0.03)" : "rgb(0 0 0 / 0.05)";
@@ -59,7 +59,7 @@ export function matPrint(fonts: Fonts): Texture {
     const step = (y(depthOf(1)) - start) / 10;
     const cell = (right - left) / 20;
     const top = start - step * 6;
-    const far = Math.floor((w - 90 - right) / cell);
+    const far = Math.floor((w - 190 - right) / cell);
     for (let column = 0; column <= 20 + far; column++) {
       const at = left + cell * column;
       const lane = column <= 20 && column % 4 === 0;
@@ -78,7 +78,11 @@ export function matPrint(fonts: Fonts): Texture {
     for (let row = 0; row <= 9; row++) {
       const major = row % 5 === 0;
       ctx.font = `500 ${major ? 54 : 40}px ${fonts.number}`;
-      ctx.fillText(major ? `${row * 10}%` : `${row * 10}`, left - 34, start + step * row);
+      const used = major ? `${row * 10}%` : `${row * 10}`;
+      ctx.textAlign = "right";
+      ctx.fillText(used, left - 34, start + step * row);
+      ctx.textAlign = "left";
+      ctx.fillText(used, right + cell * far + 26, start + step * row);
     }
     ctx.textAlign = "left";
     ctx.font = `700 74px ${fonts.text}`;
@@ -131,7 +135,7 @@ export function matGrain(): Texture {
 export function windowLight(): Texture {
   const texture = canvas(1024, 1024, (ctx) => {
     const random = seeded(5);
-    ctx.fillStyle = "#6f6153";
+    ctx.fillStyle = "#8b7c6e";
     ctx.fillRect(0, 0, 1024, 1024);
     ctx.filter = "blur(16px)";
     ctx.fillStyle = "#fff6e6";
@@ -141,9 +145,16 @@ export function windowLight(): Texture {
       const branch = random();
       const px = 1024 * (0.52 + branch * 0.5) + (random() - 0.5) * 260;
       const py = 1024 * (branch * 0.7) + (random() - 0.5) * 300;
-      ctx.fillStyle = `rgb(96 80 62 / ${0.3 + random() * 0.4})`;
+      ctx.fillStyle = `rgb(122 106 88 / ${0.3 + random() * 0.4})`;
       ctx.beginPath();
       ctx.ellipse(px, py, 18 + random() * 46, 8 + random() * 15, random() * 6, 0, 7);
+      ctx.fill();
+    }
+    // A few loose leaves everywhere else, so no part of the desk is evenly lit.
+    for (let leaf = 0; leaf < 46; leaf++) {
+      ctx.fillStyle = `rgb(122 106 88 / ${0.1 + random() * 0.18})`;
+      ctx.beginPath();
+      ctx.ellipse(random() * 1024, random() * 1024, 22 + random() * 40, 8 + random() * 14, random() * 6, 0, 7);
       ctx.fill();
     }
   });

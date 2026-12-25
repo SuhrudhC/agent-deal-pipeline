@@ -6,10 +6,7 @@ import { Suspense, useEffect, useState, type ReactNode } from "react";
 import type { Fonts } from "./textures";
 import { CuttingMat, DeskTop, Light } from "./Surroundings";
 import { Clip, Cutter, Eraser, Pencil, Spectacles, Stylus, TapeMeasure } from "./props/Tools";
-import { MAT } from "./placement";
-
-/** The mat lies slightly askew, as anything on a real desk does. */
-export const MAT_TURN = 0.055;
+import { MAT, MAT_TURN } from "./placement";
 
 const ON_MAT = MAT.thickness + 0.012;
 
@@ -56,13 +53,23 @@ function Loaded({ onReady }: { onReady: () => void }) {
 }
 
 /** The whole desk, full screen. What lies on the mat and where the camera stands come from the page. */
-export function Desk({ children, onReady, onLost }: { children: ReactNode; onReady: () => void; onLost: () => void }) {
+export function Desk({
+  children,
+  onReady,
+  onLost,
+  dusk,
+}: {
+  children: ReactNode;
+  onReady: () => void;
+  onLost: () => void;
+  dusk?: () => number;
+}) {
   const fonts = useFonts();
   if (!fonts) return null;
   return (
     <Canvas
       flat
-      shadows="percentage"
+      shadows="variance"
       frameloop="demand"
       dpr={[1, 1.75]}
       camera={{ manual: true, near: 1, far: 90 }}
@@ -75,7 +82,7 @@ export function Desk({ children, onReady, onLost }: { children: ReactNode; onRea
     >
       <color attach="background" args={["#120b07"]} />
       <Suspense fallback={null}>
-        <Light />
+        <Light dusk={dusk} />
         <DeskTop />
         <group rotation={[0, MAT_TURN, 0]}>
           <CuttingMat fonts={fonts} />

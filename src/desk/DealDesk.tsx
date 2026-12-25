@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { type BufferGeometry, type Group, type MeshStandardMaterial, PerspectiveCamera, Vector3 } from "three";
 import { stageIndex, type LiveStage } from "@/domain/stages";
-import { fit, type Frame, type Shot } from "./camera";
-import { Desk, MAT_TURN, useStill } from "./Desk";
+import { fit, inScene, type Frame, type Shot } from "./camera";
+import { Desk, useStill } from "./Desk";
 import type { DeskDeal } from "./DeskPanel";
 import { Pin, useHouse } from "./House";
 import { MAT, TABLE, depthOf, laneCentre, limitEdge, placeDeals, tableEdge, type Placed } from "./placement";
@@ -16,10 +16,8 @@ import { Lens } from "./Surroundings";
 const SLIDE_MS = 1100;
 const ENTRY_MS = 1300;
 const STAGGER_MS = 38;
-const UP = new Vector3(0, 1, 0);
 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
-const inScene = (x: number, y: number, z: number) => new Vector3(x, y, z).applyAxisAngle(UP, MAT_TURN);
 
 /** Past the limit a house sits on wood, lower than the mat, and starts to turn. */
 function restingPose({ x, z, level, used }: Placed) {
@@ -170,14 +168,16 @@ function Pinned({
       while (labels.some((other) => Math.abs(other.x - left) < label.width && Math.abs(other.y - row) < label.height)) row += 4;
       labels.push({ x: left, y: row });
       link.style.setProperty("--drop", `${(row - top).toFixed(1)}px`);
+      // Its line to the house runs behind the names it stepped past.
+      link.style.setProperty("--layer", row > top ? "0" : "1");
     }
   }, -1);
   return null;
 }
 
 const CORNERS = [
-  [-5.75, -4.7],
-  [5.2, -4.7],
+  [-5.75, -5.35],
+  [5.2, -5.35],
   [-5.75, tableEdge + 0.7],
   [5.2, tableEdge + 0.7],
 ].map(([x, z]) => inScene(x!, 0, z!));
@@ -196,6 +196,7 @@ export default function DealDesk({
   view,
   jam,
   frame,
+  light,
   onReady,
   onLost,
 }: {
@@ -204,6 +205,8 @@ export default function DealDesk({
   view: "mine" | "team";
   jam: { stage: LiveStage; stuck: number } | null;
   frame: Frame;
+  /** Phones: skip the costly lens effects. */
+  light: boolean;
   onReady: () => void;
   onLost: () => void;
 }) {
@@ -237,7 +240,7 @@ export default function DealDesk({
         <Houses placed={placed} deals={byId} active={active} enter={enter} still={still} />
         <Pinned placed={placed} links={links} jam={jam && view === "team" ? jam.stage : null} jamChip={jamChip} />
         <Rig shot={() => shot} frame={frame} still={still} />
-        <Lens focus={() => focus} range={() => shot.focus} still={still} />
+        <Lens focus={() => focus} range={() => shot.focus} still={still} light={light} />
       </Desk>
       <ul className="house-links" aria-label="Deals on the mat">
         {jam && view === "team" && !chosen && (
@@ -249,14 +252,14 @@ export default function DealDesk({
           const deal = byId.get(entry.id)!;
           const open = active === entry.id;
           const fallen = entry.used > 1 && !chosen;
+          // The page already names this deal.
+          const isPage = chosen?.id === entry.id;
           const label = `${deal.address}, ${deal.agentName}. ${deal.days} of ${deal.limit} quiet days used${deal.reason ? `. ${deal.reason.text}` : ""}`;
           const inner = (open || fallen) && (
             <span className={`house-name ${open ? "open" : ""}`} aria-hidden="true">
-              <strong>{deal.address}</strong>
-              <span>
-                {deal.days} quiet {deal.days === 1 ? "day" : "days"}, limit {deal.limit}
-              </span>
-              {open && deal.reason && deal.reason.kind !== "quiet" && <span>{deal.reason.text}</span>}
+              {!isPage && <strong>{deal.address}</strong>}
+              <span>{isPage ? `${deal.days} of ${deal.limit} quiet days` : `${deal.days} quiet ${deal.days === 1 ? "day" : "days"}, limit ${deal.limit}`}</span>
+              {open && !isPage && deal.reason && deal.reason.kind !== "quiet" && <span>{deal.reason.text}</span>}
             </span>
           );
           const common = {
@@ -273,7 +276,7 @@ export default function DealDesk({
                 if (element) links.current.set(entry.id, element);
                 else links.current.delete(entry.id);
               }}
-              style={{ zIndex: open ? 5 : entry.level + 1 }}
+              style={{ zIndex: open ? 5 : "var(--layer, 1)" }}
             >
               {deal.href ? (
                 <Link href={deal.href} aria-label={label} scroll={false} {...common}>

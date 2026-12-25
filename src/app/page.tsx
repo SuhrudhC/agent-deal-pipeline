@@ -33,7 +33,7 @@ export default async function Landing({ searchParams }: PageProps<"/">) {
         </p>
         <div className="glass">
           {expired && <p role="status">That link has expired. Open a fresh demo here.</p>}
-          {full && <p role="status">Every demo copy is in use right now. Try again in a day.</p>}
+          {full && <p role="status">Every demo copy is in use right now. Try again in a few days.</p>}
           <Doors />
           <p className="glass-note">No sign up. You get your own copy, filled with invented people and deals.</p>
         </div>
@@ -48,7 +48,7 @@ export default async function Landing({ searchParams }: PageProps<"/">) {
       <section className="beat right" data-step>
         <div>
           <h2>Past the limit, it falls off.</h2>
-          <p>Texts nobody answers do not count. A deal on the wood moves up Daniel’s list for the morning.</p>
+          <p>Texts nobody answers do not count. A deal on bare wood has been quiet for too long.</p>
         </div>
       </section>
       <section className="beat" data-step>

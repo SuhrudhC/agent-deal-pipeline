@@ -23,7 +23,7 @@ const WEEKDAYS = "sunday|monday|tuesday|wednesday|thursday|friday|saturday".spli
 const MONTH = [...MONTHS, "jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec"].join("|");
 
 const MONEY =
-  /\$\s?\d[\d,]*(?:\.\d+)?\s?[km]?\b|\b\d[\d,]*(?:\.\d+)?\s?(?:k|thou|thousand|grand|m|mil|million)\b|\b\d{1,3}(?:,\d{3})+\b|\b\d{5,}\b|\b(?:up to|at|for|do|around|about|offer(?:ing)?) \d{3}\b(?! \w+ (?:st|ln|dr|ct|ave|blvd|rd)\b)/gi;
+  /\$\s?\d[\d,]*(?:\.\d+)?\s?[km]?\b|\b\d[\d,]*(?:\.\d+)?\s?(?:k|thou|thousand|grand|m|mil|million)\b|\b\d{1,3}(?:,\d{3})+\b|\b\d{5,}\b|\b(?:up to|at|for|do|around|about|offer(?:ing)?) \d{3}\b(?![,.]\d)(?! \w+ (?:st|ln|dr|ct|ave|blvd|rd)\b)/gi;
 const SPELLED_MONEY = /\b(?:hundred|thousand|million|grand)\b/gi;
 const DATES = [
   new RegExp(`\\b(?:${MONTH})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b(?:,?\\s+\\d{4})?`, "gi"),
@@ -38,7 +38,8 @@ const LOOSE_DATES = [
   /\b(?:Mon|Tues?|Wed|Thu(?:rs?)?|Fri|Sat|Sun)\b/g,
 ];
 /** "Thanks for talking today" looks back. It promises nothing. */
-const LOOKING_BACK = /\b(?:thanks|thank you|spoke|talked|called|met|tried)\b[^.!?]*\btoday\b/gi;
+const LOOKING_BACK =
+  /\b(?:thanks|thank you|spoke|talked|called|met|tried)\b(?:(?!\b(?:will|can|close|closing|have|get|to)\b)[^.!?,]){0,40}\btoday\b/gi;
 
 const STREET_ENDS: Record<string, string> = {
   street: "st", lane: "ln", drive: "dr", court: "ct", avenue: "ave", boulevard: "blvd", road: "rd",
@@ -48,7 +49,7 @@ const STREETS = [
   /\b\d{2,6}\s+(?:[a-z]+\s+){1,3}(?:st|ln|dr|ct|ave|blvd|rd|street|lane|avenue|boulevard|road)\b/gi,
 ];
 const INTERNAL =
-  /\b(?:arv|after[- ]repair|repair (?:estimate|cost|budget)s?|rehab|our (?:max|maximum|ceiling|limit)|profit|margin|spread|wholesale|resale(?: value)?|resell|flip|end buyer|investors?|assignment fee)\b/gi;
+  /\b(?:arv|after[- ]repair|repairs?|rehab|our (?:max|maximum|ceiling|limit)|profits?|margins?|spreads?|wholesal\w*|resale(?: value)?|resell\w*|flip\w*|end buyer|investors?|assignment fee)\b/gi;
 const CLAIMS =
   /\b(?:guarante\w*|promis\w*|foreclos\w*|evict\w*|lawsuit|legal action|lawyers?|liens?|title (?:is|was|has been|will be) clear\w*|penalt\w*|last chance|final offer|or else|repossess\w*|the bank will)\b/gi;
 const LINK = /https?:|www\./gi;
@@ -88,7 +89,12 @@ export function draftProblems(text: string, facts: SellerSafeFacts, strict = fal
   add(amounts.filter((amount) => toDollars(amount) !== facts.price), "does not match a price the seller has seen");
   rest = rest.replace(MONEY, " ");
   add(findAll(rest, [SPELLED_MONEY]), "spells out an amount. Use figures so it can be checked");
-  if (strict) add(findAll(rest, [/\d+/g]).filter((number) => !saidByAgent(number)), "is a number the record does not have");
+  if (strict) {
+    // A note such as "arv 310, repairs 45" must not make its numbers sayable.
+    const noteIsInternal = findAll(facts.mention, [INTERNAL]).length > 0;
+    const numbers = findAll(rest, [/\d+(?:\s?[ap]m)?/gi]);
+    add(numbers.filter((number) => noteIsInternal || !saidByAgent(number)), "is a number the record does not have");
+  }
 
   add(findAll(rest, [INTERNAL]), "is internal and must not reach the seller");
   add(findAll(rest, [CLAIMS]), "is a promise, a threat or a legal claim. Talk about it by phone");

@@ -19,7 +19,8 @@ import { historyLines, whatHappened } from "@/view/history";
 
 export const metadata: Metadata = { title: "Deal" };
 
-export default async function DealPage({ params }: PageProps<"/deal/[id]">) {
+export default async function DealPage({ params, searchParams }: PageProps<"/deal/[id]">) {
+  const { plan } = await searchParams;
   const { id } = await params;
   const { mine, rows, today, role } = await getPageData();
   const deal = mine.find((entry) => entry.id === decodeURIComponent(id));
@@ -70,6 +71,12 @@ export default async function DealPage({ params }: PageProps<"/deal/[id]">) {
             <p>
               <strong>Next:</strong> {facts.nextStep.what}, {relativeDay(facts.nextStep.due, today)}.
             </p>
+          )}
+          {canEdit && live && (
+            <details open={plan === "1"}>
+              <summary>Change the next step without calling</summary>
+              <NextStepForm key={`${facts.nextStep?.what} ${facts.nextStep?.due}`} deal={deal} today={today} />
+            </details>
           )}
           {facts.fellApart?.checkBackOn && <p>Check back {relativeDay(facts.fellApart.checkBackOn, today)}.</p>}
         </section>
@@ -142,12 +149,6 @@ export default async function DealPage({ params }: PageProps<"/deal/[id]">) {
             <details>
               <summary>Add a note</summary>
               <WordsForm deal={deal} type="noted" label="Note. Sellers never see these" button="Add note" />
-            </details>
-          )}
-          {canEdit && live && (
-            <details>
-              <summary>Change the next step without calling</summary>
-              <NextStepForm key={`${facts.nextStep?.what} ${facts.nextStep?.due}`} deal={deal} today={today} />
             </details>
           )}
           <ol className="history">

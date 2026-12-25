@@ -26,31 +26,31 @@ New Western software development intern build challenge. **Track 2, Agent Deal P
 
 ## Floor, every track
 
-- [ ] Deployed URL that works on click, no login wall
-- [ ] One core flow end to end
-- [ ] Real persistence: survives refresh and redeploy
-- [ ] Usable mobile layout
-- [ ] Tests for core logic
+- [x] Deployed URL that works on click, no login wall
+- [x] One core flow end to end
+- [x] Real persistence: survives refresh and redeploy
+- [x] Usable mobile layout
+- [x] Tests for core logic
 - [ ] Public or shared repo, README a stranger can follow
-- [ ] AI interaction history and one-page AI log
-- [ ] One-page decision log
+- [ ] AI interaction history and one-page AI log (done except the owner's section)
+- [x] One-page decision log
 - [ ] 3 to 5 minute video walkthrough (**owner must record**)
 
 ## Floor, Track 2
 
-- [ ] Daniel sees all his deals, organized by stage
-- [ ] Daniel can move a deal forward, add a note, set a next step with a date. It persists
-- [ ] Deals needing attention are visibly different
-- [ ] Priya sees counts and value by stage, and where deals are stuck
-- [ ] Stage-transition or staleness rules are tested
+- [x] Daniel sees all his deals, organized by stage
+- [x] Daniel can move a deal forward, add a note, set a next step with a date. It persists
+- [x] Deals needing attention are visibly different
+- [x] Priya sees counts and value by stage, and where deals are stuck
+- [x] Stage-transition or staleness rules are tested
 
 ## Go-further ideas (owner wants all of them, done with judgment)
 
-- [ ] Morning brief: follow-ups today, overdue, closing this week
-- [ ] Conversion between stages, average days in stage
-- [ ] Activity timeline per deal
-- [ ] Search and filters a busy agent would use
-- [ ] AI-drafted follow-ups that Daniel reviews before sending
+- [x] Morning brief: follow-ups today, overdue, closing this week
+- [x] Conversion between stages, average days in stage
+- [x] Activity timeline per deal
+- [x] Search and filters a busy agent would use
+- [x] AI-drafted follow-ups that Daniel reviews before sending
 
 ## Open questions the brief wants decided and written down
 
@@ -96,4 +96,5 @@ Node 24, Vercel CLI logged in, `gh` logged in, no LLM key in the environment.
 - 2026-12-25: product named Slipmat. Daniel, Priya, deal page, search, drafts and the mat all work locally. Tests: `npm test`, `npm run test:e2e`. README, decision log and AI log drafted. Code review and rubric review running.
 - 2026-12-25: Neon live. Owner rejected the first interface as basic. Rebuilt in `src/desk` as a full recreation of Oryzo's desk (oryzo.ai) around our data. Both reviews fixed. Persistence across a redeploy and ten parallel saves proven on the live site.
 - three is pinned to 0.187 because `postprocessing` needs it below 0.188.
-- **Next:** final rubric round with neutral agents, export the cleaned AI history, owner's own items.
+- 2026-12-25: second neutral round: 84/100, up from 63. Its product, code and design findings are fixed, not re-graded. Browser tests now run the daily flows without 3D, plus one test of the 3D desk.
+- **Next:** only the owner's items, listed above.
