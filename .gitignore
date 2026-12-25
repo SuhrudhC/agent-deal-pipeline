@@ -15,3 +15,6 @@ next-env.d.ts
 .impeccable/config.local.json
 .impeccable/hook.cache.json
 .impeccable/review/
+
+# The owner's own notes for the video and the submission form
+submission/

@@ -19,7 +19,7 @@ So silence is the thing this product measures. Every live deal has a dated next 
 3. The first line says how many deals need him. The most urgent one is already open, with what to do about it. The rest are ranked below, each with its reason in words.
 4. On the next deal press **Log a call**, tap what happened, press **Save**. A notice with Undo takes the row's place, and the deal's house climbs back up its strip.
 5. Type "call her back Thursday" in the note and the next step moves to Thursday.
-6. Open a deal. Its jobs are tabs: log a call, write a text, contract dates, move stage, change the next step. The app never sends anything.
+6. Open a deal. Its jobs are tabs: log a call, write a text, contract dates, move stage, change the next step. The app never sends anything. A text is ready at once, and the AI's own version replaces it 10 to 50 seconds later.
 7. Press **Priya, manager** at the top. The first line is the answer: "The jam is at Offer out." Below it are what changed this week, money by certainty, deals flagged for three days with no action, and each stage's conversion and average stay. Stage and agent names open the deals behind the numbers.
 8. As Priya, open a deal and ask a question. It lands in Daniel's morning and stays there until he answers.
 
@@ -100,6 +100,7 @@ npm run test:e2e                                  # ten flows, desktop and phone
 - Holidays count as working days.
 - Contract dates start as suggestions and must be matched to the real contract by hand.
 - The draft checker works on patterns. It is a safety net under Daniel's own reading, not a replacement for it.
+- AI drafts come from a free model that is slow and takes 5 requests a minute. When it is busy, the standard text stays and says so.
 - The demo holds 1,500 copies. When all of them were opened in the last two days, new visitors are asked to come back later, because the alternative is deleting somebody's live copy.
 
 ## Credits

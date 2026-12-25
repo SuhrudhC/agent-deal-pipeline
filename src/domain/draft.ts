@@ -52,6 +52,10 @@ const INTERNAL =
   /\b(?:arv|after[- ]repair|repairs?|rehab|our (?:max|maximum|ceiling|limit)|profits?|margins?|spreads?|wholesal\w*|resale(?: value)?|resell\w*|flip\w*|end buyer|investors?|assignment fee)\b/gi;
 const CLAIMS =
   /\b(?:guarante\w*|promis\w*|foreclos\w*|evict\w*|lawsuit|legal action|lawyers?|liens?|title (?:is|was|has been|will be) clear\w*|penalt\w*|last chance|final offer|or else|repossess\w*|the bank will)\b/gi;
+/** The model once wrote "I'm at 5139 Elm St" to a seller at home. */
+const WHEREABOUTS = /\bI(?:['’]?m| am| was)(?: \w+)? (?:at|outside|near|by|in front of)\b/gi;
+/** Daniel works for the buyer. Telling a seller otherwise is untrue, and a legal problem. */
+const REPRESENTS = /\byour (?:\w+ )?(?:agent|realtor|broker|representative)\b/gi;
 const LINK = /https?:|www\./gi;
 const PLACEHOLDER = /\[[^\]]*\]|\{[^}]*\}/g;
 
@@ -92,12 +96,14 @@ export function draftProblems(text: string, facts: SellerSafeFacts, strict = fal
   if (strict) {
     // A note such as "arv 310, repairs 45" must not make its numbers sayable.
     const noteIsInternal = findAll(facts.mention, [INTERNAL]).length > 0;
+    add(findAll(text, [WHEREABOUTS]), "says where you are, which the record does not know");
     const numbers = findAll(rest, [/\d+(?:\s?[ap]m)?/gi]);
     add(numbers.filter((number) => noteIsInternal || !saidByAgent(number)), "is a number the record does not have");
   }
 
   add(findAll(rest, [INTERNAL]), "is internal and must not reach the seller");
   add(findAll(rest, [CLAIMS]), "is a promise, a threat or a legal claim. Talk about it by phone");
+  add(findAll(rest, [REPRESENTS]), "is not true. You work for the buyer");
   add(findAll(rest, [LINK]), "is a link");
   add(findAll(rest, [PLACEHOLDER]), "is a blank left unfilled");
   if (text.trim().length === 0) problems.push("The message is empty");
@@ -142,6 +148,17 @@ function closingPattern(closingOn: Day): RegExp {
     `\\b(?:(?:${weekday}|${weekday.slice(0, 3)}\\.?),? )?(?:${inWords}|${inFigures}|${closingOn})(?![\\w/-]|,? \\d{4})`,
     "gi",
   );
+}
+
+/**
+ * What the model is asked. Kept loose on purpose: given a list of rules, a reasoning model argues with
+ * itself about every word. `draftProblems` enforces the rules, so the model does not have to.
+ * Prices and dates are left out, because a message that needs them should be a call.
+ */
+export function draftPrompt(facts: SellerSafeFacts): string {
+  // A note such as "arv 310, repairs 45" is for Daniel. It never leaves the app.
+  const topic = facts.mention && findAll(facts.mention, [INTERNAL]).length === 0 ? ` Topic: ${facts.mention}.` : "";
+  return `Write one short, friendly text to ${facts.sellerFirstName} from ${facts.agentName}, who would like to buy their house at ${facts.address}.${topic} Ask when is a good time to talk. Reply with only the text.`;
 }
 
 /**

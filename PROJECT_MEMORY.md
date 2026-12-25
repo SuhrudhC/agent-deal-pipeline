@@ -86,7 +86,7 @@ Node 24, Vercel CLI logged in, `gh` logged in, no LLM key in the environment.
 - Public URL: https://agent-deal-pipeline-taupe.vercel.app. `agent-deal-pipeline.vercel.app` is **someone else's app**. The other two aliases ask for a Vercel login.
 - Database: Neon `slipmat-db`, free plan, connected to production only. Migrations run in `vercel-build`.
 - Vercel could not see the private repo, so deploy with `vercel deploy --prod` until the owner grants access.
-- AI Gateway needs a payment method on file before free credit works. Without it, drafts use the template.
+- AI drafts: `recursive/flint-v1.1`, the owner's choice because it is free. A card is on file. Claude Haiku needs bought credit. Flint overthinks lists of rules, so keep `draftPrompt` to one loose line. To try it locally: `vercel env run -- node script.mjs`.
  Other projects on this machine (and their credentials) are off limits.
 
 ## Status log

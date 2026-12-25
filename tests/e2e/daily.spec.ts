@@ -137,6 +137,33 @@ test("the logo goes home, and the same copy is still there on the way back", asy
   await expect(page.getByText("1 of 15 done")).toBeVisible();
 });
 
+test("a text is ready at once, and the AI's version never overwrites what Daniel typed", async ({ page }) => {
+  let finish = () => {};
+  await page.route("**/api/draft", async (route) => {
+    await new Promise<void>((done) => (finish = done));
+    await route.fulfill({ json: { text: "Hi Priscilla, it's Daniel. Free to talk?" } });
+  });
+  await open(page, "Daniel");
+  await page.goto("/deal/P011?show=text");
+  const box = page.getByLabel("Text to Priscilla");
+
+  await page.getByRole("button", { name: "Write a draft" }).click();
+  await expect(box).toHaveValue(/wanted to check in/);
+  await expect(page.getByText("The AI is writing its own")).toBeVisible();
+  finish();
+  await expect(box).toHaveValue("Hi Priscilla, it's Daniel. Free to talk?");
+  await expect(page.getByText("Drafted by AI.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Write another" }).click();
+  await expect(box).toHaveValue(/wanted to check in/);
+  await box.fill("My own words");
+  finish();
+  await expect(page.getByText("Yours is still here")).toBeVisible();
+  await expect(box).toHaveValue("My own words");
+  await page.getByRole("button", { name: "Use the AI version" }).click();
+  await expect(box).toHaveValue("Hi Priscilla, it's Daniel. Free to talk?");
+});
+
 test("a visitor cannot see another visitor's changes", async ({ page, browser }) => {
   await open(page, "Daniel");
   await page.goto("/deal/P002");

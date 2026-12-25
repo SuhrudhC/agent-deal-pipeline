@@ -2,9 +2,9 @@
 
 ## Tools
 
-- **Claude Code (Claude Opus 5.6)** wrote the plan, the code, the tests and the first draft of these documents.
+- **Claude Code (Claude Opus 5.6)** wrote the plan, the code, the tests, the first draft of these documents and an outline for the video.
 - **Separate Claude agents**, started fresh so they had no stake in the work: a rubric grader, a real estate operator, an engineer, a test writer, a design researcher, code reviewers and first-time users.
-- **Claude Haiku 5.5** inside the product, for follow-up drafts.
+- **Flint v1.1 by Recursive**, a free model, inside the product, for follow-up drafts.
 
 ## Three prompts that mattered
 
@@ -22,6 +22,7 @@
 - **The app blocked the job it asked for.** It said "send our offer, 3 days overdue", then refused the move because the old next step was overdue. A grader using it as Daniel found that. Moves now suggest the next step.
 - **The picture disagreed with the list.** Houses slid past a limit that the list doubles for deals with a plan, so the two could contradict each other. A fresh reviewer proved it with the app's own rules. Now one rule feeds both, and a test compares them.
 - **The draft checker had holes.** A reviewer got "up to 290", "315 thou" and "14 January" past it, and "say the lien is cleared" went straight into a message to the seller. The template no longer repeats Daniel's note, and any number the record cannot explain stops an AI draft.
+- **The product's own AI told a seller a lie.** In a trial, Flint wrote "Daniel here, your agent for the house". Daniel works for the buyer. The checker let it through, and reading the real output caught it. The request now says who Daniel is, and the checker stops that claim.
 
 ## How the work was verified
 

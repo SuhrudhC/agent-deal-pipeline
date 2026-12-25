@@ -5,13 +5,12 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { recordAction } from "@/db/record";
 import { addLead, createWorkspace, resetWorkspace } from "@/db/workspaces";
-import { AGENTS, DEMO_AGENT } from "@/domain/agents";
-import type { SellerSafeFacts } from "@/domain/draft";
+import { DEMO_AGENT } from "@/domain/agents";
+import { templateDraft, type SellerSafeFacts } from "@/domain/draft";
 import type { Actor } from "@/domain/events";
-import { isLive } from "@/domain/stages";
-import { writeDraft, type Draft } from "./draft";
-import { changeInput, draftInput, inputProblems, leadInput } from "./input";
-import { getDeals, getSession, rememberRole, rememberWorkspace } from "./session";
+import { readDraftRequest } from "./draft";
+import { changeInput, inputProblems, leadInput } from "./input";
+import { getSession, rememberRole, rememberWorkspace } from "./session";
 
 export type Outcome = { ok: true; id?: string } | { ok: false; problems: Record<string, string> };
 
@@ -72,31 +71,12 @@ export async function createLead(raw: unknown): Promise<Outcome> {
   return { ok: true, id };
 }
 
-export async function draftMessage(
+/** A standard text, ready at once. The AI's version follows from /api/draft when it is done. */
+export async function startDraft(
   raw: unknown,
-): Promise<{ ok: true; draft: Draft; facts: SellerSafeFacts } | { ok: false; message: string }> {
-  const session = await getSession();
-  if (!session || session.role !== "agent") return { ok: false, message: "Only agents write to sellers." };
-  const input = draftInput.safeParse(raw);
-  if (!input.success) return { ok: false, message: input.error.issues[0]?.message ?? "Try again." };
-  const deals = await getDeals(session.workspace.id);
-  const deal = deals.find((row) => row.id === input.data.dealId && row.agent === DEMO_AGENT);
-  if (!deal) return { ok: false, message: "You can only write about your own deals." };
-  if (deal.facts.fellApart?.reason === "do_not_contact") {
-    return { ok: false, message: `${deal.seller} asked us not to contact them.` };
-  }
-  if (!isLive(deal.facts.stage)) return { ok: false, message: "This deal has ended." };
-
-  const signed = deal.facts.stage === "under_contract";
-  const facts: SellerSafeFacts = {
-    sellerFirstName: deal.seller.split(" ")[0] ?? deal.seller,
-    agentName: AGENTS[DEMO_AGENT],
-    address: deal.address,
-    price: signed ? deal.facts.agreedPrice : deal.facts.offerPrice,
-    closingOn: signed ? deal.facts.closingOn : null,
-    mention: input.data.mention,
-  };
-  return { ok: true, facts, draft: await writeDraft(facts, session.workspace.id, session.today) };
+): Promise<{ ok: true; text: string; facts: SellerSafeFacts } | { ok: false; message: string }> {
+  const asked = await readDraftRequest(raw);
+  return asked.ok ? { ok: true, text: templateDraft(asked.facts), facts: asked.facts } : asked;
 }
 
 export async function resetDemo(): Promise<void> {

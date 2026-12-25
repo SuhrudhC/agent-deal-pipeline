@@ -44,3 +44,11 @@ Raw notes kept as the build happens. The one-page AI_LOG.md is distilled from th
 - **Mistake caught by measuring:** the phone front page sat 40px too low, because a style for the app also matched the landing page. Every screenshot had shown it and nobody had asked why.
 - **Mistake of my own:** a test server and the development server were pointed at the same local database folder, and one failed to start. Local demo data only. The test server now gets its own folder.
 - **A flaky test that was right.** The 3D test sometimes missed "You called." First explanation: slow rendering. The timings said otherwise: on a slow device the message could be hidden before it was ever drawn. Fixed in the app, then a race in the test itself was fixed too.
+
+## Turning on AI drafts
+
+- **Broke:** drafts were off in production. The log gave two reasons in turn: no card on the account, then "Free tier users do not have access to this model". The owner chose Recursive's free Flint v1.1.
+- **Mistake avoided by testing before switching:** changing only the model name would have failed every time. With our eight rules Flint thought for more than 58 seconds and wrote nothing, and the app gave up after 8. Its reasoning showed it debating whether each word counted as an added fact.
+- **What changed:** one loose sentence instead of the rules, because `draftProblems` already enforces them. The standard text appears at once and the AI's replaces it later. It has its own endpoint, because server actions run one at a time and a slow draft would have blocked logging a call.
+- **Mistakes caught by reading real drafts:** "I'm at 5139 Elm St", "Daniel here, your agent", and a list of three options. The checker had passed the first two. Both now have a rule and a test. A note holding our own estimates is no longer sent to the model.
+- **Result:** four of four usable, in 9 to 36 seconds.

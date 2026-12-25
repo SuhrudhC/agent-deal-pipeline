@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { draftProblems, templateDraft, type SellerSafeFacts } from "../../src/domain/draft";
+import { draftProblems, draftPrompt, templateDraft, type SellerSafeFacts } from "../../src/domain/draft";
 
 const facts: SellerSafeFacts = {
   sellerFirstName: "Gloria",
@@ -100,5 +100,28 @@ describe("drafts the checker stops", () => {
 
   it("a price before any offer exists", () => {
     expect(draftProblems("We can do $312,000.", { ...facts, price: null })).not.toEqual([]);
+  });
+});
+
+describe("what the model is asked", () => {
+  it("holds the names, the address and the topic, and no money or dates", () => {
+    const prompt = draftPrompt(facts);
+    for (const part of ["Gloria", "Daniel", "5139 Elm St", "I can come by Thursday"]) expect(prompt).toContain(part);
+    expect(prompt).not.toMatch(/312|January|2027/);
+  });
+
+  it("leaves out a note that holds our own estimates", () => {
+    expect(draftPrompt({ ...facts, mention: "arv 310, repairs 45, stay under 200" })).not.toMatch(/310|45|200/);
+  });
+
+  it("a draft that calls Daniel the seller's agent gets stopped", () => {
+    const text = "Hi Gloria! Daniel here, your agent for the house at 5139 Elm St. When's a good time to talk?";
+    expect(draftProblems(text, facts)).not.toEqual([]);
+  });
+
+  it("a draft that says where Daniel is gets stopped", () => {
+    expect(draftProblems("Hey Gloria! I'm at 5139 Elm St. When's a good time to talk?", facts, true)).not.toEqual([]);
+    expect(draftProblems("Hey Gloria, I’m outside 5139 Elm St. Free to talk?", facts, true)).not.toEqual([]);
+    expect(draftProblems("Hey Gloria, it's Daniel about 5139 Elm St. Free to talk?", facts, true)).toEqual([]);
   });
 });

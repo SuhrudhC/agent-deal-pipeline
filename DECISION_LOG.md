@@ -32,6 +32,7 @@ Daniel is a real estate agent with about thirty live deals spread over a spreads
 - **Agents work Monday to Saturday.** If not, one function changes.
 - **Daniel buys homes from owners for investors.** If he mainly listed homes for sale, the stages and the draft checker would change.
 - **Repair and resale figures are estimates.** They are labelled that way and never reach a seller.
+- **Every seller here is invented.** The free model makes no promise about training on what it is sent. With real sellers I would pay for one that does.
 
 **Seed data.** The 30 supplied properties are Daniel's deals. I invented the sellers, stages, dates and notes. The five marked Pending are under contract, and two whose repairs cost more than the deal is worth fell apart. I added 31 generated deals: live ones for two other agents, and finished ones for all three so conversion means something. Phone numbers use the 555-01xx range reserved for fiction.
 
@@ -46,12 +47,13 @@ Daniel is a real estate agent with about thirty live deals spread over a spreads
 - **The wrong website.** The address I expected returned a healthy page. Its title was "Closer". It was a stranger's app. Checking only the status code would have put it in the submission.
 - **A date nobody could satisfy.** Moving a closing earlier left the next step after it. Independent tests written from the plan found it.
 - **A full disk** stopped work until space was freed.
+- **The free AI model was too slow to wait for.** Given our list of rules it argued with itself for a minute and wrote nothing. A one-line request works in 10 to 50 seconds, because code already checks the rules. A standard text now appears at once and the AI's version replaces it later, unless Daniel has started typing.
 - **Retries could swallow a correction.** After a lost reply, fixing the form and pressing Save again reused the first attempt's id, so the server answered "already saved" and dropped the fix. A reviewer found it. The id is now tied to what is sent.
 - **The interface was wrong twice.** The first was plain. The second was a handsome 3D desk that did not say what the app was for. The third starts from the sentence "Never lose a deal to silence" and makes the picture act it out.
 
 ## Hosting and cost
 
-Vercel Hobby and Neon Free: $0 a month. An AI draft costs well under a tenth of a cent and is limited to 20 per visitor and 500 per day.
+Vercel Hobby and Neon Free: $0 a month. AI drafts use a free model, limited to 5 a minute for everyone together, 20 a day per visitor and 500 a day in all. Past that, Daniel keeps the standard text.
 
 If 1,000 people came tomorrow, storage would hold: a copy measures about 270 KB, and copies are capped at 1,500, which is about 400 MB. The cap is what would break first. Past it, copies unused for two days are deleted to make room. If every copy is that recent, new visitors are asked to come back later. After that comes Neon's monthly compute allowance.
 
