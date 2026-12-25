@@ -38,16 +38,14 @@ export default async function Team() {
         <section>
           <h2>Flagged for 3 days, no action</h2>
           <ul className="rows">
-            {team.ignored.map((deal) => {
-              const detail = `${deal.agentName}. ${deal.reasons[0]?.text ?? ""}`;
-              return canOpen(deal.agent) ? (
-                <PlainRow key={deal.id} deal={deal} detail={detail} />
-              ) : (
-                <li key={deal.id} className="row plain">
-                  {deal.address}. {detail}
-                </li>
-              );
-            })}
+            {team.ignored.map((deal) => (
+              <PlainRow
+                key={deal.id}
+                deal={deal}
+                detail={`${deal.agentName}. ${deal.reasons[0]?.text ?? ""}`}
+                linked={canOpen(deal.agent)}
+              />
+            ))}
           </ul>
         </section>
       )}
@@ -78,7 +76,7 @@ export default async function Team() {
                   <td>
                     {stage.conversion.rate === null
                       ? "Too early"
-                      : `${stage.conversion.advanced} of ${stage.conversion.decided}, ${Math.round(stage.conversion.rate * 100)}%`}
+                      : `${Math.round(stage.conversion.rate * 100)}%, ${stage.conversion.advanced} of ${stage.conversion.decided}`}
                   </td>
                   <td>
                     {stage.averageDays.days === null

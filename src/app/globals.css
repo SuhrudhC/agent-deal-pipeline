@@ -331,6 +331,9 @@ summary::-webkit-details-marker {
   box-shadow: 0 12px 32px rgb(16 38 30 / 0.35);
   overflow-wrap: anywhere;
 }
+.sheet > .button {
+  justify-self: start;
+}
 .sheet {
   display: grid;
   align-content: start;
@@ -351,6 +354,128 @@ summary::-webkit-details-marker {
 .lede {
   font-size: 1.125rem;
   line-height: 1.4;
+}
+
+/* The mat */
+.mat {
+  position: relative;
+  background: var(--walnut);
+  color: var(--chalk);
+}
+.mat-stage {
+  position: relative;
+}
+.mat-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mat-key {
+  padding: 0.75rem 1rem 1.25rem;
+  font-size: 0.9375rem;
+}
+.mat-labels li {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.mat-hit {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  text-decoration: none;
+  cursor: pointer;
+}
+.mat-marker {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--ink);
+}
+.mat-marker.late {
+  background: var(--red);
+  color: #fff;
+}
+.mat-name {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, -2px);
+  display: grid;
+  width: max-content;
+  max-width: 150px;
+  padding: 0.125rem 0.5rem 0.25rem;
+  border-radius: 4px;
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  pointer-events: none;
+}
+.mat-name.above {
+  top: auto;
+  bottom: 100%;
+  transform: translate(-50%, -4px);
+}
+.mat-name .num {
+  font-size: 0.75rem;
+}
+.mat-name.shown {
+  max-width: 220px;
+  box-shadow: 0 6px 16px rgb(16 38 30 / 0.4);
+}
+
+@media (min-width: 1000px) {
+  .desk {
+    display: grid;
+    grid-template: auto 1fr / clamp(440px, 39vw, 560px) minmax(0, 1fr);
+  }
+  .bar {
+    grid-column: 1 / -1;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .mat {
+    position: sticky;
+    top: 60px;
+    height: calc(100dvh - 60px);
+    overflow: hidden;
+  }
+  .mat-stage {
+    height: 100%;
+  }
+  .mat-drawing {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+  .mat-stage canvas {
+    animation: arrive 400ms ease-out;
+  }
+  .mat-key {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.5rem 1rem 0.625rem;
+    max-width: none;
+    background: var(--walnut);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Rows */
@@ -410,6 +535,9 @@ summary::-webkit-details-marker {
 }
 .plain .row-head {
   text-decoration: none;
+}
+.plain div .row-reason {
+  font-weight: 600;
 }
 .plain a:hover .row-reason {
   text-decoration: underline;

@@ -1,17 +1,35 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { daysBetween } from "@/domain/calendar";
 import { openDemo } from "@/server/actions";
-import { getSession } from "@/server/session";
+import { getPageData } from "@/server/page";
+import { isLive } from "@/domain/stages";
+import { MatPanel, type MatDealView } from "@/mat/MatPanel";
 import { DemoMenu } from "@/ui/DemoMenu";
 import { Tabs } from "@/ui/Tabs";
 
 export default async function DeskLayout({ children }: { children: ReactNode }) {
-  const session = await getSession();
-  if (!session) redirect("/?expired=1");
-  const { role, workspace, today } = session;
+  const { role, workspace, today, deals, mine } = await getPageData();
   const isAgent = role === "agent";
+  const canOpen = new Set(mine.map((deal) => deal.id));
+  const onMat = deals.flatMap((deal): MatDealView[] => {
+    const { stage } = deal.facts;
+    if (!isLive(stage) || !deal.silence) return [];
+    const { id, agent, agentName, address } = deal;
+    return [
+      {
+        id,
+        agent,
+        agentName,
+        address,
+        stage,
+        days: deal.silence.days,
+        limit: deal.silence.limit,
+        reason: deal.reasons[0] ?? null,
+        href: canOpen.has(id) ? `/deal/${encodeURIComponent(id)}` : null,
+      },
+    ];
+  });
   return (
     <div className="desk">
       <header className="bar">
@@ -41,6 +59,7 @@ export default async function DeskLayout({ children }: { children: ReactNode }) 
         />
       </header>
       <main className="sheet">{children}</main>
+      <MatPanel deals={onMat} role={role} />
     </div>
   );
 }

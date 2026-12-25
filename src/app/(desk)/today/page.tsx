@@ -24,6 +24,7 @@ export default async function Today() {
       <p className="lede">
         {longDay(today)}. {fine > 0 && `The other ${fine} live deals are fine.`}
       </p>
+      <LeadForm />
       {toDo.length === 0 && (
         <p>Everyone has heard from you and has a next step. Add a lead, or look over all your deals.</p>
       )}
@@ -68,7 +69,6 @@ export default async function Today() {
           </ul>
         </section>
       )}
-      <LeadForm />
     </>
   );
 }

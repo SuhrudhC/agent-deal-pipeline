@@ -3,9 +3,9 @@ import type { FellApartReason, LiveStage, Stage } from "./stages";
 
 export const CONTRACT_ITEMS = {
   earnest_money: "Earnest money",
-  inspection_end: "Inspection period ends",
-  title_clear: "Title clear",
-  buyer_confirmed: "Investor buyer confirmed",
+  inspection_end: "Inspection period",
+  title_clear: "Title clearance",
+  buyer_confirmed: "Buyer confirmation",
 } as const;
 
 export type ContractItemKind = keyof typeof CONTRACT_ITEMS;

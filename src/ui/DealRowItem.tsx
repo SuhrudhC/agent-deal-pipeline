@@ -49,17 +49,27 @@ export function MorningRow({ deal, today }: { deal: DealView; today: Day }) {
   );
 }
 
-export function PlainRow({ deal, detail }: { deal: DealView; detail: string }) {
+/** `linked` is false for a teammate's deal, which Daniel can see but not open. */
+export function PlainRow({ deal, detail, linked = true }: { deal: DealView; detail: string; linked?: boolean }) {
   const top = deal.reasons[0];
+  const inner = (
+    <>
+      <span className="row-icon">{top && <ReasonIcon kind={top.kind} />}</span>
+      <span className="row-text">
+        <span className="row-reason">{deal.address}</span>
+        <span className="row-stage">{detail}</span>
+      </span>
+    </>
+  );
   return (
-    <li className="row plain">
-      <Link href={`/deal/${deal.id}`} className="row-head">
-        <span className="row-icon">{top && <ReasonIcon kind={top.kind} />}</span>
-        <span className="row-text">
-          <span className="row-reason">{deal.address}</span>
-          <span className="row-stage">{detail}</span>
-        </span>
-      </Link>
+    <li className={`row plain ${top?.kind === "contract_late" ? "late" : ""}`}>
+      {linked ? (
+        <Link href={`/deal/${deal.id}`} className="row-head">
+          {inner}
+        </Link>
+      ) : (
+        <div className="row-head">{inner}</div>
+      )}
     </li>
   );
 }
