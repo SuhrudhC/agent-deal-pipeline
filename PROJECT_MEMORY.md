@@ -83,7 +83,7 @@ Also: **invite the reviewers to the private repo** (the brief requires "public o
 Node 24, Vercel CLI logged in, `gh` logged in, no LLM key in the environment.
 
 - Public URL: https://agent-deal-pipeline-taupe.vercel.app. `agent-deal-pipeline.vercel.app` is **someone else's app**. The other two aliases ask for a Vercel login.
-- Neon is not installed on the Vercel account. The owner must accept its terms once.
+- Database: Neon `slipmat-db`, free plan, connected to production only. Migrations run in `vercel-build`.
 - Vercel could not see the private repo, so deploy with `vercel deploy --prod` until the owner grants access.
 - AI Gateway needs a payment method on file before free credit works. Without it, drafts use the template.
  Other projects on this machine (and their credentials) are off limits.
@@ -94,4 +94,6 @@ Node 24, Vercel CLI logged in, `gh` logged in, no LLM key in the environment.
 - 2026-12-25: rubric and real estate reviews folded into plan draft 2. Engineering review still to run. Private repo created.
 - 2026-12-25: engineering review folded into plan draft 3. Skeleton deployed and public. Core rules written.
 - 2026-12-25: product named Slipmat. Daniel, Priya, deal page, search, drafts and the mat all work locally. Tests: `npm test`, `npm run test:e2e`. README, decision log and AI log drafted. Code review and rubric review running.
-- **Next:** fold in the two reviews. Once the owner accepts Neon's terms: `vercel integration add neon` on the free plan, `vercel deploy --prod`, check data survives a redeploy, run the double-tap test against Neon, check whether AI drafts work on the gateway. Then DESIGN.md, final rubric round, export of the AI history.
+- 2026-12-25: Neon live. Owner rejected the first interface as basic. Rebuilt in `src/desk` as a full recreation of Oryzo's desk (oryzo.ai) around our data. Both reviews fixed. Persistence across a redeploy and ten parallel saves proven on the live site.
+- three is pinned to 0.187 because `postprocessing` needs it below 0.188.
+- **Next:** final rubric round with neutral agents, export the cleaned AI history, owner's own items.

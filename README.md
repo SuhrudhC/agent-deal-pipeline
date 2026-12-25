@@ -16,13 +16,13 @@ So silence is the thing this product measures. Every live deal has a dated next 
 
 1. Press **Open as Daniel**. No sign up: you get your own copy, filled with invented people.
 2. The first line says how many deals need him. The list below is ranked, with the reason in words.
-3. Press **Log it**, tap what happened, press **Save**. The deal leaves the list and its block slides back up the mat.
+3. Press **Log it**, tap what happened, press **Save**. A notice with Undo takes the row's place, and the deal's house slides back up the mat. The top deal is different: a call cannot fix a late title, so its button is **Fix it**.
 4. Type "call her back Thursday" in the note and the next step moves to Thursday.
 5. Open a deal for its story, contract dates, stage moves and a drafted text message. The app never sends anything.
-6. Press **Switch to Priya**. The first line is the answer: "The jam is at Offer out." Below it are what changed this week, money by certainty, deals flagged for three days with no action, and each stage's conversion and average stay.
-7. As Priya, open a deal and ask a question. It lands in Daniel's morning.
+6. Press **Switch to Priya**. The first line is the answer: "The jam is at Offer out." Below it are what changed this week, money by certainty, deals flagged for three days with no action, and each stage's conversion and average stay. Stage and agent names open the deals behind the numbers.
+7. As Priya, open a deal and ask a question. It lands in Daniel's morning and stays there until he answers.
 
-**The mat** is a chart. Across is the stage. Down is how much of the silence limit is used. The mat ends at 100%, so a deal on bare wood is past its limit.
+**The desk** behind every page is a chart. Each cork house is a live deal. Across is the stage. Down is how much of the silence limit is used. The mat ends at 100%, so a house on bare wood is past its limit. Opening a deal flies the camera to its house.
 
 ## Key decisions
 
@@ -36,14 +36,14 @@ The full list is in [DECISION_LOG.md](DECISION_LOG.md). The top three:
 
 - **Next.js and TypeScript on Vercel.** Pages render on the server. Changes go through one server action.
 - **Postgres on Neon** through Drizzle, with PGlite, a Postgres that runs in process, for local work and tests.
-- **three.js** through react-three-fiber for the mat. Loaded only on wide screens, after the page works. Phones get a flat drawing from the same numbers.
+- **three.js** through react-three-fiber for the mat. It loads after the page works. In the app, phones get a flat drawing from the same numbers, and a photo of the desk stands in wherever 3D cannot run.
 
 ```
 src/domain   the rules. Pure functions: no database, no React, no clock
 src/db       tables, and record.ts, the only place a deal can change
 src/server   sessions, input checks, server actions, AI drafts
 src/view     turns deals into what a screen shows
-src/mat      the mat, in 3D and flat
+src/desk     the 3D desk, its cameras and light, and the flat drawing
 src/ui       lists and forms
 src/seed     the demo's people and deals, written as histories
 ```
@@ -76,7 +76,7 @@ To deploy: `vercel link`, `vercel integration add neon`, `vercel deploy --prod`.
 ```bash
 npm test                                          # rules, database, seed data
 npx playwright install chromium --only-shell      # once
-npm run test:e2e                                  # four flows, desktop and phone
+npm run test:e2e                                  # seven flows, desktop and phone
 ```
 
 - **Rules:** every stage gate, quiet limit, ranking and undo. Most were written by an agent that saw the plan and not the code.
@@ -96,4 +96,10 @@ npm run test:e2e                                  # four flows, desktop and phon
 - Holidays count as working days.
 - Contract dates start as suggestions and must be matched to the real contract by hand.
 - The draft checker works on patterns. It is a safety net under Daniel's own reading, not a replacement for it.
-- A repeated save is recognised by its id. The test for that runs on PGlite, which handles one query at a time, so it does not prove the same under real parallel load.
+- The demo holds 1,500 copies. When all of them were opened in the last two days, new visitors are asked to come back later, because the alternative is deleting somebody's live copy.
+
+## Credits
+
+The look is modelled on [Oryzo by Lusion](https://oryzo.ai/), a site for a cork coaster: one photographed desk, a ruled cutting mat, window light and very large cream type. The scene was rebuilt from scratch for this app. None of their code, text, logo, fonts or images are used.
+
+All under CC0: oak veneer, tape measure and spectacles from [Poly Haven](https://polyhaven.com), cork from [ambientCG](https://ambientcg.com). The mat, houses, pencil, pen, knife, eraser and clips are made in code. Type is Schibsted Grotesk and DM Mono.

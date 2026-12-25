@@ -23,3 +23,11 @@ Raw notes kept as the build happens. The one-page AI_LOG.md is distilled from th
 - **Design:** an agent opened five award-winning sites and proposed adapting Oryzo by Lusion (a cork coaster on a ruled cutting mat). We took the idea of a measured mat with a real edge, and made the ruler the silence limit. No code, copy, logo or fonts were taken.
 - **Looked and fixed:** the first 3D render had a small table with dead space, colliding labels, stretched lettering and flat light. Found by looking at screenshots, not by any test.
 - **Broke:** end-to-end tests hung for three minutes because several copies of Chrome launched at once. Switched to Playwright's own browser with two workers: 12 seconds.
+
+## After the first complete build
+
+- **Rejected by the owner:** "the ui is very basic... it doesnt seem like you did that." True. The first mat borrowed Oryzo's idea and none of its craft. Rebuilt as one full-screen photographic scene: scanned oak and cork, a printed mat, patterned window light, depth of field, scroll-driven landing page. Colours were tuned by comparing screenshots with the original.
+- **Code review, high severity, all fixed with tests where a test can show it:** a corrected form reused the id of a lost attempt and was ignored; a dropped idle database connection could crash the process; fields typed for one stage travelled to another; contract terms survived a move back; the draft checker had bypasses and false alarms.
+- **Graded as a first-time user, 63/100.** Worst findings: the template pasted Daniel's note to the seller, the top deal could not be fixed from its row, counts did not add up, Priya could not open the deals behind a number, "$150k" was silently lost. All fixed.
+- **Proven on the live site:** ten identical saves at once stored once on Neon. A note and a handled deal survived a redeploy.
+- **Measured on the live site:** landing scene ready in 1.1 s, a new demo copy opens in 0.35 s, 1.3 MB in total. About 11 ms a frame on the build laptop.

@@ -9,7 +9,7 @@
 ## Three prompts that mattered
 
 1. **The opening brief.** "Read through and analyze EVERY file in this github link", then plan, then "have agents review your work from a neutral perspective to ensure that it isn't faltering from the directions or the rubric." This set the order: plan, attack the plan, then build. Three reviews produced three drafts before any screen was built.
-2. **The design instruction.** "Find one UNIQUE and really very interesting UI online, and imitate it, obviously overlaying our features into it." An agent opened five award-winning sites and proposed Oryzo by Lusion, a coaster on a ruled cutting mat. We took the idea of a measured surface with a real edge and turned the ruler into the silence limit. No code, text, logo or fonts were taken.
+2. **The design instruction.** "Find one UNIQUE and really very interesting UI online, and imitate it, obviously overlaying our features into it." An agent opened five award-winning sites and proposed Oryzo by Lusion, a coaster on a ruled cutting mat. The ruler became the silence limit. The first result kept the idea and lost the craft, and the owner said so: "the ui is very basic." It was rebuilt by comparing screenshots with the original side by side. No code, text, logo or fonts were taken.
 3. **The test writer's instruction.** "When a test fails, decide from the SPEC whether the test is wrong. If the test is right, LEAVE IT FAILING and report it." It was given the plan and the function names, and told not to open the code. It wrote 244 tests, and one failure was a real bug.
 
 ## Where the AI was wrong
@@ -18,7 +18,8 @@
 - **A mis-tapped "Reached" would have hidden a deal for days.** The engineer caught it. That is why everything can be undone.
 - **An undo that cancelled itself.** The first version used one field for both "this event" and "the event being undone". The AI caught it on re-reading and it never ran.
 - **The next step could land after closing.** The independent tests caught it.
-- **The first 3D render was poor**: a small table, colliding labels, stretched lettering. No test can see that. Looking at screenshots did.
+- **The first interface was called finished and was not.** All tests passed. The owner looked at it and rejected it. No test can see "basic".
+- **The draft checker had holes.** A reviewer got "up to 290", "315 thou" and "14 January" past it, and "say the lien is cleared" went straight into a message to the seller. The template no longer repeats Daniel's note, and any number the record cannot explain stops an AI draft.
 
 ## How the work was verified
 
@@ -26,6 +27,7 @@
 - The demo's own data is replayed through the app's rules, for a visitor arriving on each day of the week. Those tests passed first time, so two stories were broken on purpose to prove the tests could fail.
 - AI drafts are checked by ordinary code, not by another AI. Prices, dates and addresses must match the record, and our estimates are never sent to the model. The checker is tested with messages that are wrong on purpose.
 - The main flows run in a real browser at desktop and phone size.
+- On the live site, ten identical saves sent at once were stored once, and a note written before a redeploy was still there after it.
 
 ## What I did without AI
 

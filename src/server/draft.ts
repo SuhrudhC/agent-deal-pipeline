@@ -41,7 +41,7 @@ export async function writeDraft(
     if (problems.length === 0) return { text: text.trim(), source: "ai" };
     console.warn("AI draft rejected", problems);
   } catch (error) {
-    console.warn("AI draft unavailable", error instanceof Error ? error.name : "unknown");
+    console.warn("AI draft unavailable", error instanceof Error ? `${error.name}: ${error.message}` : "unknown");
   }
   return fallback;
 }

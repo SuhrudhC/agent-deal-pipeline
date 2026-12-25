@@ -12,7 +12,7 @@ Daniel is a real estate agent with about thirty live deals spread over a spreads
 
 2. **Product: the list comes first and the mat comes second.**
    Options: a 3D board as the home screen; a kanban board; a ranked list with the picture beside it.
-   Why: Daniel needs an answer in 30 seconds, on a phone, in a car. The mat earns its place by showing what a list cannot, which is how far every deal has drifted at once. Its position is data and is never adjusted for looks.
+   Why: Daniel needs an answer in 30 seconds, on a phone, in a car. The mat earns its place by showing what a list cannot, which is how far every deal has drifted at once. Its position is data and is never adjusted for looks. The tools on the desk are decoration, so they stay off the lanes.
 
 3. **Product: signed, offered and asking money stay apart.**
    Options: one pipeline total; weighted by stage; three numbers.
@@ -46,13 +46,14 @@ Daniel is a real estate agent with about thirty live deals spread over a spreads
 - **The wrong website.** The address I expected returned a healthy page. Its title was "Closer". It was a stranger's app. Checking only the status code would have put it in the submission.
 - **A date nobody could satisfy.** Moving a closing earlier left the next step after it. Independent tests written from the plan found it.
 - **A full disk** stopped work until space was freed.
-- **Browser tests hung for three minutes** when several copies of Chrome opened at once. Two workers with a lighter browser take 12 seconds.
+- **Retries could swallow a correction.** After a lost reply, fixing the form and pressing Save again reused the first attempt's id, so the server answered "already saved" and dropped the fix. A reviewer found it. The id is now tied to what is sent.
+- **The first interface was too plain.** It borrowed an idea from the reference site and not its craft. It was rebuilt as a photographic scene.
 
 ## Hosting and cost
 
 Vercel Hobby and Neon Free: $0 a month. An AI draft costs well under a tenth of a cent and is limited to 20 per visitor and 500 per day.
 
-If 1,000 people came tomorrow, storage would hold: a copy measures about 270 KB, and copies are capped at 1,500, which is about 400 MB. The cap is what would break first. Past it, the longest unused copies are deleted to make room. After that comes Neon's monthly compute allowance.
+If 1,000 people came tomorrow, storage would hold: a copy measures about 270 KB, and copies are capped at 1,500, which is about 400 MB. The cap is what would break first. Past it, copies unused for two days are deleted to make room. If every copy is that recent, new visitors are asked to come back later. After that comes Neon's monthly compute allowance.
 
 ## One more week
 
