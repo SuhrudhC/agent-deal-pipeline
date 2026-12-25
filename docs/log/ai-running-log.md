@@ -16,3 +16,6 @@ Raw notes kept as the build happens. The one-page AI_LOG.md is distilled from th
 - **Mistake caught, by our own deploy check:** the obvious address, agent-deal-pipeline.vercel.app, returned 200 but the page title was "Closer". It is a stranger's app. Checking only the status code would have put the wrong link in the submission. Real address: agent-deal-pipeline-taupe.vercel.app.
 - **Broke:** Vercel could not connect the private GitHub repo. Deploying from the command line instead.
 - **Mistakes caught, by the engineering reviewer:** see plan-review-2.md. The worst two: a mis-tapped "Reached" silently hid a deal, and a passed closing date left Daniel with no valid next step.
+- **Mistake caught, by the AI on its own draft:** the undo event used `seq` for both its own number and the event it undoes, so an undo would have cancelled itself. Split into `seq` and `target`.
+- **Check on the checks:** the seed tests passed first time, so two stories were broken on purpose (a missing offer price, a late item made not late). The tests caught both. Restored.
+- **Independence:** rule tests are written by an agent that sees the plan and the type names, never the rule code.
