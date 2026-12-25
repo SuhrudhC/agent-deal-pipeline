@@ -52,3 +52,4 @@ Raw notes kept as the build happens. The one-page AI_LOG.md is distilled from th
 - **What changed:** one loose sentence instead of the rules, because `draftProblems` already enforces them. The standard text appears at once and the AI's replaces it later. It has its own endpoint, because server actions run one at a time and a slow draft would have blocked logging a call.
 - **Mistakes caught by reading real drafts:** "I'm at 5139 Elm St", "Daniel here, your agent", and a list of three options. The checker had passed the first two. Both now have a rule and a test. A note holding our own estimates is no longer sent to the model.
 - **Result:** four of four usable, in 9 to 36 seconds.
+- **Mistake caught by rehearsing the demo on the live site:** Flint wrote "this week", which nobody had agreed to. The checker stopped it, and then the screen said "the AI is not available", which was not true. It now says what was stopped and why.

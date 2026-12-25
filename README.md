@@ -79,7 +79,7 @@ To deploy: `vercel link`, `vercel integration add neon`, `vercel deploy --prod`.
 ```bash
 npm test                                          # rules, database, seed data
 npx playwright install chromium --only-shell      # once
-npm run test:e2e                                  # ten flows, desktop and phone, and the 3D scene
+npm run test:e2e                                  # twelve flows, desktop and phone, and the 3D scene
 ```
 
 - **Rules:** every stage gate, quiet limit, ranking and undo. Most were written by an agent that saw the plan and not the code.
@@ -100,7 +100,7 @@ npm run test:e2e                                  # ten flows, desktop and phone
 - Holidays count as working days.
 - Contract dates start as suggestions and must be matched to the real contract by hand.
 - The draft checker works on patterns. It is a safety net under Daniel's own reading, not a replacement for it.
-- AI drafts come from a free model that is slow and takes 5 requests a minute. When it is busy, the standard text stays and says so.
+- AI drafts come from a free model that is slow and takes 5 requests a minute. When it is busy, or its text fails a check, the standard text stays and says why.
 - The demo holds 1,500 copies. When all of them were opened in the last two days, new visitors are asked to come back later, because the alternative is deleting somebody's live copy.
 
 ## Credits

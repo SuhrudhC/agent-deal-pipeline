@@ -39,10 +39,14 @@ export async function readDraftRequest(raw: unknown): Promise<DraftRequest> {
   return { ok: true, facts, session };
 }
 
-/** Asks the model for a draft, then lets code decide whether anyone gets to see it. Null means no. */
-export async function writeDraft(facts: SellerSafeFacts, session: Session): Promise<string | null> {
-  if (!process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL) return null;
-  if (!(await claimDraft(await getDb(), session.workspace.id, session.today))) return null;
+/** The AI's text, or why there is none: `stopped` holds what the checker found, empty when no AI answered. */
+export type AiDraft = { text: string } | { text: null; stopped: string[] };
+const NO_ANSWER: AiDraft = { text: null, stopped: [] };
+
+/** Asks the model for a draft, then lets code decide whether anyone gets to see it. */
+export async function writeDraft(facts: SellerSafeFacts, session: Session): Promise<AiDraft> {
+  if (!process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL) return NO_ANSWER;
+  if (!(await claimDraft(await getDb(), session.workspace.id, session.today))) return NO_ANSWER;
   try {
     const { text } = await generateText({
       model: MODEL,
@@ -53,10 +57,11 @@ export async function writeDraft(facts: SellerSafeFacts, session: Session): Prom
       abortSignal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const problems = draftProblems(text, facts, true);
-    if (problems.length === 0) return text.trim();
-    console.warn("AI draft rejected", problems);
+    if (problems.length === 0) return { text: text.trim() };
+    console.warn("AI draft stopped", problems);
+    return { text: null, stopped: problems };
   } catch (error) {
     console.warn("AI draft unavailable", error instanceof Error ? `${error.name}: ${error.message}` : "unknown");
   }
-  return null;
+  return NO_ANSWER;
 }

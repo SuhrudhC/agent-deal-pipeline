@@ -164,6 +164,17 @@ test("a text is ready at once, and the AI's version never overwrites what Daniel
   await expect(box).toHaveValue("Hi Priscilla, it's Daniel. Free to talk?");
 });
 
+test("when the AI says something the record does not back up, Daniel is told what", async ({ page }) => {
+  await page.route("**/api/draft", (route) =>
+    route.fulfill({ json: { text: null, stopped: ['"this week" is a date nobody has agreed to'] } }),
+  );
+  await open(page, "Daniel");
+  await page.goto("/deal/P011?show=text");
+  await page.getByRole("button", { name: "Write a draft" }).click();
+  await expect(page.getByText('"this week" is a date nobody has agreed to')).toBeVisible();
+  await expect(page.getByLabel("Text to Priscilla")).toHaveValue(/wanted to check in/);
+});
+
 test("a visitor cannot see another visitor's changes", async ({ page, browser }) => {
   await open(page, "Daniel");
   await page.goto("/deal/P002");

@@ -1186,3 +1186,233 @@ On phones, the whole front page starts 40px too low: an app style meant for the 
 Stable now. I'll run the full set one last time while I export the AI history and check the changes for anything private.
 
 - _Bash_ 
+
+**Claude** (2026-12-25 22:10 UTC)
+
+All 407 unit tests and 19 browser tests pass, and nothing private is in the changes. Committing, pushing and deploying now.
+
+- _Bash_ 
+
+**Claude** (2026-12-25 22:12 UTC)
+
+Deployed. Now I'll check the live site the way a visitor would: hold, open, save, reload, and on a phone.
+
+- _Bash_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/live/ff.jpg
+
+**Claude** (2026-12-25 22:12 UTC)
+
+The redesign is live: **https://agent-deal-pipeline-taupe.vercel.app**
+
+I checked the live site on desktop and at phone size: holding works, a saved change survives a reload, the 3D loads, and there are no errors. All 407 unit tests and 19 browser tests pass, and the code is pushed to your private repo.
+
+**The goal is clear now**
+- The first screen says "Never lose a deal to silence", explains the app in two sentences, and gives you two buttons: Open as Daniel or Open as Priya.
+- Scrolling shows the four things it does as small working demos, then teaches you to read the 3D picture. A slider lets you drag the days to see when a deal has gone quiet too long.
+- Inside, the most urgent deal is already open with what to do about it. Everything you can do to a deal is in labelled tabs.
+
+**What I took from Cerebrium**
+- The 3D scene is now five ribbons, one per stage, with a little house for each deal.
+- **Hold the background and nobody calls:** days pass and the houses slide past the limit. Let go and they come back up.
+- In the app, the same hold is a forecast, such as "If nobody calls until Wed, Dec 30, 19 more deals pass the limit."
+- There's more motion as you scroll, using three.js and anime.js. None of their code, text or images are used.
+
+**How I iterated**
+Two fresh reviewers tested it, one as a first-time visitor and one on the rules and code. They found 27 problems, and I fixed them. The most serious was that the picture and the list disagreed about which deals were late; they now follow the same rule.
+
+**Only you can do these**
+1. Add a card to Vercel's AI Gateway. Until then, "Write a text" gives a standard message and says so.
+2. Invite the reviewers to the private repo.
+3. Record the 3 to 5 minute video.
+4. Write "What I did without AI" in [AI_LOG.md](AI_LOG.md).
+5. Fill in your submission details and hours. If the clock started with your first message, the 24 hours end around 1:23 AM Eastern tonight.
+
+Try holding the background on the first screen, then open Daniel's list, and tell me what still feels off.
+
+
+**Person** (2026-12-25 22:25 UTC)
+
+its good. what are next steps. i need to either improve the website, what i did without ai, record the demo, what else?
+
+- _Bash_ 
+- _Bash_ 
+
+**Claude** (2026-12-25 22:25 UTC)
+
+Stop adding to the website. The rules say a smaller, clear product beats a bigger one, and what's missing now is mostly things only you can do. If the clock started with your first message, you have until about **1:23 AM Eastern**, roughly 8 hours from now.
+
+In this order:
+
+**1. Use the app yourself (20 min).** Be Daniel and clear three deals, then be Priya and ask a question, then try it on your real phone. I only tested phone sizes in a browser. Write down anything that confuses you and I'll fix only that. The video is there to check that you understand what you built, so this is also your rehearsal.
+
+**2. Turn on the AI drafts (5 min, optional).** Add a card to Vercel's AI Gateway. Do it before recording, or "Write a text" will show the standard message on video.
+
+**3. Write "What I did without AI" (15 min).** The template asks two things: what did you design, decide or write yourself, and what would you not trust AI to do on a team? Some true things from our chat you could build on:
+- You chose the track.
+- You rejected the interface twice after I had called it finished, and all the tests were passing both times.
+- You found Cerebrium and saw what its hold effect could do here.
+
+Put it in your own words, and add anything you did outside this chat.
+
+**4. Record the video (3 to 5 min).** They want your voice over the live site, and don't score production quality:
+
+| Time | Show |
+|---|---|
+| 0:00 | Who Daniel and Priya are, and the problem, in your own words |
+| 0:30 | Hold the background, then open as Daniel, fix the first deal, log a call and hold to look ahead |
+| 2:00 | Switch to Priya, find the stuck deals and ask a question |
+| 2:45 | A decision you're proud of (only a real conversation resets the clock) and something you cut (the app never sends messages itself) |
+| 3:30 | Where the AI was wrong: the picture and the list disagreed about which deals were late, and a separate AI reviewer caught it |
+| 4:00 | What you'd build next |
+
+**5. Share the repo.** It's private, and they need access. Either invite the reviewers or make it public. Public is simpler if you don't have their GitHub names, but it also publishes the exported AI chat history, so skim [that file](docs/log/ai-history/1-main-build.md) first.
+
+**6. Submit one message with everything:**
+- Name, email, and resume or LinkedIn
+- Track 2, Agent Deal Pipeline
+- The live link, repo link and video link
+- Start and end time with timezone, and roughly how many hours you worked
+- The AI history. If you used any other AI tool, include its export too.
+
+Send me your notes from step 1, your "without AI" text and the video link when you have them. I'll fix what you found, add the text and link to the repo, and do a last check of everything before you submit.
+
+
+**Person** (2026-12-25 22:32 UTC)
+
+ive used the app myself and i like it i just think the logo slipmat should have a button that takes you to the home screen. after that tell me how to do the ai draft thing
+
+
+**Claude** (2026-12-25 22:32 UTC)
+
+I'll make the logo go home, and check the exact AI setup in the code and in Vercel's current docs so the steps I give you are right.
+
+- _Bash_ 
+- _Skill_ 
+- _Agent_ Read AI Gateway pricing docs
+
+> Read https://vercel.com/docs/ai-gateway/pricing and https://vercel.com/docs/ai-gateway/authentication-and-byok (and the page they link to for authentication / OIDC if needed). Answer: (1) Is a payment method / credit card required before the free monthly credit works, and how much is the free credit? (2) What exact dashboard steps add a card or buy credits for AI Gateway (menu names, URL)? (3) What happens to the free credit if you buy credits? Is there auto top-up and is it off by default? (4) Do deployed Vercel functions authenticate automatically with OIDC, without an API key? (5) Are any models restricted on the free tier, in particular Anthropic Claude Haiku? Quote the relevant sentences.
+
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/logo.jpg
+
+**Claude** (2026-12-25 22:34 UTC)
+
+The log settles it: the message says to add a credit card, and gives the exact link. The logo works; I just need to stop its hover area stretching across the phone. Then I'll publish.
+
+- _Bash_ 
+
+**Claude** (2026-12-25 22:35 UTC)
+
+The Slipmat logo is now a button to the home screen, with a small house icon beside it. It's live, and I checked it at phone size on the public site. If you go home and come back, your changes are still there. All 407 unit tests and 21 browser tests passed; after that I only narrowed the logo's hover area on phones and changed the browser tab icon's brown to the site's green.
+
+## Turning on AI drafts
+
+The code is already in place. Drafts are off because Vercel wants a credit card on your account, and the site's log says exactly that. You don't need an API key or a new deploy.
+
+1. Open [this Vercel page](https://vercel.com/suhrudh-chivukulas-projects/~/ai-gateway?modal=add-credit-card), signed in to the account that hosts the app.
+2. Add your card. This should unlock Vercel's free AI credit, which is $5 a month.
+3. Open [the app](https://agent-deal-pipeline-taupe.vercel.app) as Daniel, pick a deal, then click **Write a text** and **Write a draft**.
+4. Read the label on the draft:
+   - **"Drafted by AI"** means it's working.
+   - **"A standard text, because the AI is not available"** means it's still off.
+
+**If it's still off after adding the card:** the free credit only covers some models, and I couldn't confirm that ours (Claude Haiku 5.5) is one of them. In that case, click the credits balance at the top right of the AI Gateway page and buy a small amount. Buying credits ends the free monthly $5.
+
+**Cost:** each draft costs a tiny fraction of a cent. The app stops at 20 drafts per visitor and 500 per day. Auto-reload is off by default, so leave it off and Vercel won't buy more credits on its own.
+
+Tell me once the card is added and I'll test a draft on the live site. Do this before you record your video, so the demo shows a real AI draft.
+
+
+**Person** (2026-12-25 22:40 UTC)
+
+billing info is there but its not working how can i fix this? do i have to connect a project?
+
+
+**Claude** (2026-12-25 22:40 UTC)
+
+I'll ask the live site for a draft and read the exact reason it gives.
+
+- _Bash_ 
+
+**Claude** (2026-12-25 22:40 UTC)
+
+No, you don't need to connect a project. It's already connected, and your card worked. I just tried a draft on the live site and the error has changed:
+
+> Free tier users do not have access to this model. Buy AI Gateway Credit … or switch to a model available on the free tier.
+
+So the free $5 doesn't cover the model we use, Claude Haiku 5.5. There are two ways to fix it.
+
+**Option 1: buy a small amount of credit (my pick)**
+1. Open [the credit page](https://vercel.com/suhrudh-chivukulas-projects/~/ai-gateway?modal=top-up). If no payment window opens, click the credits balance at the top right.
+2. Choose the smallest amount it offers.
+3. Click **Continue to Payment**, pick your card, then **Confirm and Pay**.
+4. Leave auto-reload off.
+
+No code change or new deploy is needed. Each draft costs a tiny fraction of a cent, so the smallest amount should easily last through the review. Buying credit does end the free $5 a month, but that credit can't be used for this model anyway.
+
+**Option 2: pay nothing and switch to a free model**
+
+Open [Vercel's list of free models](https://vercel.com/ai-gateway/models?freeTier=true) and send me a few names from it. I'll switch the app over, check that the drafts read well, and redeploy. The drafts may not be as good, and free models may have tighter limits while reviewers are using the app.
+
+Tell me when you've bought credit, or send me the model names, and I'll test a real draft on the live site. Until then the app still works, but it shows the standard text instead of an AI draft.
+
+
+**Person** (2026-12-25 22:41 UTC)
+
+recursive flint 1.1 is a free model we can use that. after that, lets start working on submission material like all the writeups and the demo
+
+
+**Claude** (2026-12-25 22:42 UTC)
+
+I'll find that model's exact ID, and re-read the challenge's submission requirements at the same time.
+
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+
+**Claude** (2026-12-25 22:42 UTC)
+
+Next I'll test Flint itself, using our exact instructions and the same safety checker the app uses. I'm comparing its thinking settings for speed and pass rate.
+
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/walk.jpg
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+
+**Claude** (2026-12-25 22:49 UTC)
+
+Next.js confirms a detail that matters here: server actions run one at a time, so a slow draft inside one would freeze "Log a call" for up to a minute. The AI part gets its own endpoint instead.
+
+- _Bash_ 
+
+**Claude** (2026-12-25 22:49 UTC)
+
+Unit tests pass. Now a small "writing" indicator, then the browser tests and four real Flint drafts using the app's new request, side by side.
+
+- _Bash_ 
+- _Bash_ 
+
+**Claude** (2026-12-25 22:51 UTC)
+
+Four out of four are now good, clean texts, in 9 to 36 seconds. I'll update the documents to match (the model, the cost, and what went wrong), then deploy and try it on the live site.
+
+- _Bash_ 
+- _Bash_ 
+- _Bash_ 
+- _Read_ /private/tmp/claude-501/s/934404127332/scratchpad/shots/r.jpg
+- _Bash_ 

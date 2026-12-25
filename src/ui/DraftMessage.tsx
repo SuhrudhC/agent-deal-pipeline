@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { MAX_DRAFT_LENGTH, draftProblems, type SellerSafeFacts } from "@/domain/draft";
 import { startDraft } from "@/server/actions";
+import type { AiDraft } from "@/server/draft";
 import type { DealView } from "@/view/deal";
 import { Field } from "./Field";
 
-type Ai = "writing" | "used" | "waiting" | "none";
+type Ai = "writing" | "used" | "waiting" | "stopped" | "none";
 
 /**
  * Drafts a text. A standard one appears at once and the AI's version replaces it when ready, unless
@@ -18,6 +19,7 @@ export function DraftMessage({ deal }: { deal: DealView }) {
   const [facts, setFacts] = useState<SellerSafeFacts | null>(null);
   const [ai, setAi] = useState<Ai>("none");
   const [aiText, setAiText] = useState("");
+  const [stopped, setStopped] = useState<string[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [pending, start] = useTransition();
@@ -54,7 +56,7 @@ export function DraftMessage({ deal }: { deal: DealView }) {
   async function askAi(asked: { dealId: string; mention: string }) {
     const controller = new AbortController();
     request.current = controller;
-    let words: string | null = null;
+    let answer: AiDraft = { text: null, stopped: [] };
     try {
       const response = await fetch("/api/draft", {
         method: "POST",
@@ -62,14 +64,17 @@ export function DraftMessage({ deal }: { deal: DealView }) {
         body: JSON.stringify(asked),
         signal: controller.signal,
       });
-      if (response.ok) words = ((await response.json()) as { text: string | null }).text;
+      if (response.ok) answer = (await response.json()) as AiDraft;
     } catch {
       // The standard text is already on screen, so there is nothing to rescue.
     }
     if (controller.signal.aborted) return;
-    if (!words) return setAi("none");
-    if (!edited.current) return take(words);
-    setAiText(words);
+    if (answer.text === null) {
+      setStopped(answer.stopped);
+      return setAi(answer.stopped.length > 0 ? "stopped" : "none");
+    }
+    if (!edited.current) return take(answer.text);
+    setAiText(answer.text);
     setAi("waiting");
   }
 
@@ -89,7 +94,7 @@ export function DraftMessage({ deal }: { deal: DealView }) {
       {facts && (
         <>
           <p role="status" className={ai === "writing" ? "ai-note writing" : "ai-note"}>
-            {aiNote(ai, mention.trim())}
+            {aiNote(ai, mention.trim(), stopped)}
           </p>
           {ai === "waiting" && (
             <button className="button" onClick={() => take(aiText)}>
@@ -145,7 +150,7 @@ export function DraftMessage({ deal }: { deal: DealView }) {
   );
 }
 
-function aiNote(ai: Ai, mention: string): string {
+function aiNote(ai: Ai, mention: string, stopped: string[]): string {
   switch (ai) {
     case "writing":
       return "Here is a standard text to start with. The AI is writing its own, which can take a minute.";
@@ -153,6 +158,8 @@ function aiNote(ai: Ai, mention: string): string {
       return "Drafted by AI. Read it before you send it.";
     case "waiting":
       return "The AI has finished its version. Yours is still here.";
+    case "stopped":
+      return `This is the standard text. The AI’s version was stopped by our checks: ${stopped[0]}. Write another to let it try again.`;
     case "none":
       return mention
         ? `A standard text, because the AI is not available. It leaves out “${mention}”, so add that yourself.`
