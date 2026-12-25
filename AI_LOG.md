@@ -35,4 +35,4 @@ _To be written by the owner. It must be true, so it is left blank here._
 
 ## Full history
 
-_Link to be added by the owner._ Raw notes kept during the build: [docs/log/ai-running-log.md](docs/log/ai-running-log.md). Plan drafts and reviews: [docs/log](docs/log).
+Every message and what the AI answered, with personal details removed: [docs/log/ai-history](docs/log/ai-history). Raw notes kept during the build: [docs/log/ai-running-log.md](docs/log/ai-running-log.md). Plan drafts and reviews: [docs/log](docs/log).
