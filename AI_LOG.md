@@ -1,0 +1,36 @@
+# AI log
+
+## Tools
+
+- **Claude Code (Claude Opus 5.6)** wrote the plan, the code, the tests and the first draft of these documents.
+- **Separate Claude agents**, started fresh so they had no stake in the work: a rubric grader, a real estate operator, an engineer, a test writer, a design researcher, a code reviewer and a first-time user.
+- **Claude Haiku 5.5** inside the product, for follow-up drafts.
+
+## Three prompts that mattered
+
+1. **The opening brief.** "Read through and analyze EVERY file in this github link", then plan, then "have agents review your work from a neutral perspective to ensure that it isn't faltering from the directions or the rubric." This set the order: plan, attack the plan, then build. Three reviews produced three drafts before any code.
+2. **The design instruction.** "Find one UNIQUE and really very interesting UI online, and imitate it, obviously overlaying our features into it." An agent opened five award-winning sites and proposed Oryzo by Lusion, a coaster on a ruled cutting mat. We took the idea of a measured surface with a real edge and turned the ruler into the silence limit. No code, text, logo or fonts were taken.
+3. **The test writer's instruction.** "When a test fails, decide from the SPEC whether the test is wrong. If the test is right, LEAVE IT FAILING and report it." It was given the plan and the function names, and told not to open the code. It wrote 244 tests, and one failure was a real bug.
+
+## Where the AI was wrong
+
+- **Four unanswered texts looked like a healthy deal.** The first plan reset the clock on any outgoing message. The real estate reviewer caught it. Now only reaching the seller counts.
+- **A mis-tapped "Reached" would have hidden a deal for days.** The engineer caught it. That is why everything can be undone.
+- **An undo that cancelled itself.** The first version used one field for both "this event" and "the event being undone". The AI caught it on re-reading and it never ran.
+- **The next step could land after closing.** The independent tests caught it.
+- **The first 3D render was poor**: a small table, colliding labels, stretched lettering. No test can see that. Looking at screenshots did.
+
+## How the work was verified
+
+- Tests written from the plan by an agent that never saw the code.
+- The demo's own data is replayed through the app's rules, for a visitor arriving on each day of the week. Those tests passed first time, so two stories were broken on purpose to prove the tests could fail.
+- AI drafts are checked by ordinary code, not by another AI. Prices, dates and addresses must match the record, and our estimates are never sent to the model. The checker is tested with messages that are wrong on purpose.
+- The main flows run in a real browser at desktop and phone size.
+
+## What I did without AI
+
+_To be written by the owner. It must be true, so it is left blank here._
+
+## Full history
+
+_Link to be added by the owner._ Raw notes kept during the build: [docs/log/ai-running-log.md](docs/log/ai-running-log.md). Plan drafts and reviews: [docs/log](docs/log).

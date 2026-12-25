@@ -1,0 +1,61 @@
+# Decision log
+
+## The user and the problem
+
+Daniel is a real estate agent with about thirty live deals spread over a spreadsheet, texts and sticky notes. Priya manages him and cannot see where anything stands without asking. Success is Daniel knowing his day before his coffee cools, and Priya not needing the meeting.
+
+## Five decisions
+
+1. **Product: silence is measured, and only contact resets it.**
+   Options: days since last edit; days since last activity; days since we actually reached the seller.
+   Why: the first two let a deal look healthy after four unanswered texts or a dragged card. The third is what loses deals.
+
+2. **Product: the list comes first and the mat comes second.**
+   Options: a 3D board as the home screen; a kanban board; a ranked list with the picture beside it.
+   Why: Daniel needs an answer in 30 seconds, on a phone, in a car. The mat earns its place by showing what a list cannot, which is how far every deal has drifted at once. Its position is data and is never adjusted for looks.
+
+3. **Product: signed, offered and asking money stay apart.**
+   Options: one pipeline total; weighted by stage; three numbers.
+   Why: one total mixes hopes with contracts. Weights would be invented.
+
+4. **Technical: a deal is a replay of its events.**
+   Options: update the row; update the row and keep a log beside it; store events and derive the row in the same transaction.
+   Why: undo, the history page, conversion and "nobody has acted for three days" all come from the same record and cannot disagree. A deal has tens of events, so replaying costs nothing.
+
+5. **Hosting: Vercel and Neon, with a private copy per visitor.**
+   Options: one shared demo; a login; a copy per visitor.
+   Why: a shared demo is wrecked by the first curious visitor, and a login is a wall. Copies are dated from the day you arrive, so the demo never goes stale.
+
+## Assumptions
+
+- **The quiet limits.** Lead 2 working days, Evaluating 3, Offer out 2, Negotiating 2, Under contract 5, then 2 in the final week. I found no good benchmark for calling back after an offer. If they are wrong, one file changes.
+- **Agents work Monday to Saturday.** If not, one function changes.
+- **Daniel buys homes from owners for investors.** If he mainly listed homes for sale, the stages and the draft checker would change.
+- **Repair and resale figures are estimates.** They are labelled that way and never reach a seller.
+
+**Seed data.** The 30 supplied properties are Daniel's deals. I invented the sellers, stages, dates and notes. The five marked Pending are under contract, and two whose repairs cost more than the deal is worth fell apart. I added 31 generated deals: live ones for two other agents, and finished ones for all three so conversion means something. Phone numbers use the 555-01xx range reserved for fiction.
+
+## What I cut
+
+- **Reassigning deals.** The brief asks that Priya can see, not that she can manage. She can ask a question instead.
+- **Sending messages.** A wrong text to a seller cannot be undone. Daniel sends from his own phone.
+- **Reminders and calendar sync.** They need accounts and permissions that a 24 hour demo cannot earn.
+
+## What broke
+
+- **The wrong website.** The address I expected returned a healthy page. Its title was "Closer". It was a stranger's app. Checking only the status code would have put it in the submission.
+- **A date nobody could satisfy.** Moving a closing earlier left the next step after it. Independent tests written from the plan found it.
+- **A full disk** stopped work until space was freed.
+- **Browser tests hung for three minutes** when several copies of Chrome opened at once. Two workers with a lighter browser take 12 seconds.
+
+## Hosting and cost
+
+Vercel Hobby and Neon Free: $0 a month. An AI draft costs well under a tenth of a cent and is limited to 20 per visitor and 500 per day.
+
+If 1,000 people came tomorrow, storage would hold: a copy measures about 270 KB, and copies are capped at 1,500, which is about 400 MB. The cap is what would break first. Past it, the longest unused copies are deleted to make room. After that comes Neon's monthly compute allowance.
+
+## One more week
+
+1. **Watch a real agent use it for three mornings.** The limits are guesses until then.
+2. **Get calls in without typing**, from a phone's call log or a forwarded text. Logging is the habit this depends on.
+3. **A Monday email to Priya** with the same first line as her page, so she does not have to open it.
