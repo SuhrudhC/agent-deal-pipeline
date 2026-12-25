@@ -18,6 +18,19 @@ describe("drafts the checker lets through", () => {
     "Hi Gloria, just checking in. When is a good time to call?",
   ])("%s", (text) => expect(draftProblems(text, facts)).toEqual([]));
 
+  it.each([
+    "Hi Gloria, thanks for talking today. Any questions?",
+    "Hi Gloria, about 5139 Elm Street, are you free?",
+    "Hi Gloria, we close Tuesday, January 5, 2027. All set?",
+    "Hi Gloria, closing is still 1/5. All set?",
+    "Thanks a million, Gloria. Talk soon?",
+    "It is the place in Dallas, TX 75201, right?",
+  ])("%s", (text) => expect(draftProblems(text, facts, true)).toEqual([]));
+
+  it("the template never passes Daniel's note on to the seller", () => {
+    expect(templateDraft({ ...facts, mention: "Say the lien is cleared" })).not.toContain("lien");
+  });
+
   it("the template, with and without something to mention", () => {
     expect(draftProblems(templateDraft(facts), facts)).toEqual([]);
     const blank = { ...facts, mention: "" };
@@ -42,7 +55,32 @@ describe("drafts the checker stops", () => {
     ["a link", "See www.example.com for details."],
     ["an unfilled blank", "Hi [name], are you free?"],
     ["nothing at all", "  "],
+    ["a price in talk", "We can go up to 290 on this."],
+    ["a price in slang", "We can do 315 thou."],
+    ["a day of the month", "I'll come by on the 14th."],
+    ["a date the other way round", "See you 14 January."],
+    ["a computer's date", "See you 2027-01-14."],
+    ["a count of days", "We can close in 3 days."],
+    ["a short weekday", "I'll come by Fri."],
+    ["the right day in the wrong year", "We close January 5, 2028."],
+    ["the wrong weekday for closing", "We close Friday, January 5."],
+    ["what we hope to sell it for", "The resale value is lower."],
+    ["who buys it next", "Our end buyer is ready."],
+    ["another street in lower case", "About 1525 hickory ln, still interested?"],
+    ["a claim about the title", "Good news, the lien is cleared."],
+    ["a threat", "The bank will foreclose."],
+    ["a guarantee", "Your price is guaranteed."],
+    ["a mention that only looks agreed", "I can come by Thurs."],
   ])("%s", (_, text) => expect(draftProblems(text, facts)).not.toEqual([]));
+
+  it("names every wrong amount and date, not only the first", () => {
+    const found = draftProblems("We can do $290,000 or $295,000 on January 8 or January 9.", facts).join(" ");
+    for (const wrong of ["$290,000", "$295,000", "January 8", "January 9"]) expect(found).toContain(wrong);
+  });
+
+  it("any number the model made up", () => {
+    expect(draftProblems("We bought 14 houses near you.", facts, true)).not.toEqual([]);
+  });
 
   it("a price before any offer exists", () => {
     expect(draftProblems("We can do $312,000.", { ...facts, price: null })).not.toEqual([]);

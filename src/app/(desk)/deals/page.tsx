@@ -1,15 +1,23 @@
 import type { Metadata } from "next";
+import { AGENTS, type AgentId } from "@/domain/agents";
+import { STAGE_LABEL, type Stage } from "@/domain/stages";
 import { getPageData } from "@/server/page";
 import { AllDeals } from "@/ui/AllDeals";
 
 export const metadata: Metadata = { title: "All deals" };
 
-export default async function Deals() {
-  const { mine, today } = await getPageData();
+const oneOf = <T extends string>(known: Record<T, string>, value: unknown): T | "" =>
+  typeof value === "string" && Object.hasOwn(known, value) ? (value as T) : "";
+
+export default async function Deals({ searchParams }: PageProps<"/deals">) {
+  const [{ mine, today, role }, query] = await Promise.all([getPageData(), searchParams]);
+  const start = { stage: oneOf<Stage>(STAGE_LABEL, query.stage), agent: oneOf<AgentId>(AGENTS, query.agent) };
   return (
     <>
       <h1>All deals</h1>
-      <AllDeals deals={mine} today={today} />
+      <div className="panel">
+        <AllDeals key={`${start.stage} ${start.agent}`} deals={mine} today={today} everyone={role === "manager"} start={start} />
+      </div>
     </>
   );
 }

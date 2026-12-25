@@ -33,6 +33,23 @@ describe("Daniel's morning", () => {
     expect(result.handled[0]!.reasons.map((reason) => reason.kind)).toContain("quiet");
   });
 
+  it("keeps a deal on the list while Priya's question is open", () => {
+    const row = rows.find((entry) => entry.id === "P017")!;
+    const events = [...row.events,
+      { type: "question_asked", text: "Is he serious?", seq: 98, on: TODAY, actor: "manager" } as const,
+      { type: "touched", channel: "call", outcome: "reached", seq: 99, on: TODAY, actor: "agent", nextStep: { what: "Walk it", due: "2026-12-30" } } as const,
+    ];
+    const result = morning([viewDeal({ ...row, events, facts: replay(events) }, "agent", TODAY)], TODAY);
+    expect(result.toDo.map((deal) => deal.reasons[0]!.kind)).toEqual(["question"]);
+  });
+
+  it("lists ended deals to check back on apart from the live ones", () => {
+    const { toDo, checkBack } = morning(views(), TODAY);
+    expect(toDo.every((deal) => deal.silence !== null)).toBe(true);
+    expect(checkBack.every((deal) => deal.facts.stage === "fell_apart")).toBe(true);
+    expect(checkBack.length).toBeGreaterThan(0);
+  });
+
   it("can tell a deal's story without Daniel", () => {
     const row = rows.find((deal) => deal.id === "P001")!;
     expect(whatHappened(row.events, row.facts, TODAY)).toBe(

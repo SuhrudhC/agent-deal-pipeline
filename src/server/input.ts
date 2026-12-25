@@ -4,13 +4,19 @@ import { CONTRACT_ITEMS } from "@/domain/deal";
 import { FELL_APART_REASONS, LIVE_STAGES } from "@/domain/stages";
 
 /** Shapes and sizes only. Whether an action makes sense is for the rules in src/domain. */
+/** Postgres refuses this character, so catch it here with words a person can act on. */
+const plain = z.string().refine((value) => !value.includes("\0"), "Remove the hidden character and try again.");
 const day = z.string().refine(isDay, "Pick a date.");
-const words = z.string().trim().max(1000, "Keep it under 1,000 characters.");
-const price = z.number().int().positive().max(100_000_000);
+const words = plain.trim().max(1000, "Keep it under 1,000 characters.");
+const price = z
+  .number("Enter a price.")
+  .int("Use whole dollars.")
+  .positive("Enter a price.")
+  .max(100_000_000, "That price is too high.");
 const keysOf = <T extends object>(object: T) => Object.keys(object) as [keyof T & string];
 
 const nextStep = z.object({
-  what: z.string().trim().max(120, "Keep it under 120 characters."),
+  what: plain.trim().max(120, "Keep it under 120 characters."),
   due: day,
   waiting: z.boolean().optional(),
 });
@@ -61,15 +67,15 @@ export const changeInput = z.object({
 
 export const leadInput = z.object({
   actionId: z.uuid(),
-  seller: z.string().trim().min(1, "Enter the seller's name.").max(80),
-  phone: z.string().trim().min(7, "Enter a phone number.").max(30),
-  address: z.string().trim().min(3, "Enter the address.").max(120),
+  seller: plain.trim().min(1, "Enter the seller's name.").max(80),
+  phone: plain.trim().min(7, "Enter a phone number.").max(30),
+  address: plain.trim().min(3, "Enter the address.").max(120),
   askingPrice: z.number().int().min(0).max(100_000_000),
 });
 
 export const draftInput = z.object({
   dealId: z.string().max(80),
-  mention: z.string().trim().max(200, "Keep it under 200 characters."),
+  mention: plain.trim().max(200, "Keep it under 200 characters."),
 });
 
 /** First message for each field, ready to show beside it. */

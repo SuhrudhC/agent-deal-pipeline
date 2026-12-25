@@ -39,8 +39,13 @@ export function FormProblem({ problems, shown = [] }: { problems: Record<string,
   );
 }
 
-/** "$312,000" or "312000" to a number. Undefined when empty or not a price. */
+/** "$312,000", "312000", "312k" or "1.2m" to a number. Undefined when empty or not a price. */
 export function readPrice(text: string): number | undefined {
-  const amount = Math.round(Number(text.replace(/[$,\s]/g, "")));
-  return Number.isFinite(amount) && amount > 0 ? amount : undefined;
+  const [, figures, unit] = text.toLowerCase().replace(/[$,\s]/g, "").match(/^(\d+(?:\.\d+)?)([km])?$/) ?? [];
+  const amount = Math.round(Number(figures) * (unit === "k" ? 1_000 : unit === "m" ? 1_000_000 : 1));
+  return amount > 0 ? amount : undefined;
 }
+
+/** What to say when someone typed something that is not a price. */
+export const priceProblem = (text: string): string | undefined =>
+  text.trim() && readPrice(text) === undefined ? "Use figures, like 150000 or 150k." : undefined;

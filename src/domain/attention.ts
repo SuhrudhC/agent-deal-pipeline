@@ -86,10 +86,10 @@ export function attentionFor(deal: DealFacts, today: Day): AttentionReason[] {
 
 /**
  * Dealt with today: tried the seller and planned what comes next.
- * A late contract item stays put, because a call alone does not fix it.
+ * A late contract item or an open question stays put, because a call does not settle either.
  */
 export function isHandledToday(deal: DealFacts, today: Day): boolean {
-  if (!isLive(deal.stage) || contractLate(deal, today)) return false;
+  if (!isLive(deal.stage) || contractLate(deal, today) || deal.openQuestion !== null) return false;
   return deal.lastTouchOn === today && deal.nextStep !== null && deal.nextStep.due > today;
 }
 

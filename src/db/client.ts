@@ -20,7 +20,9 @@ export function getDb(): Promise<Db> {
 async function connect(): Promise<Db> {
   const url = process.env.DATABASE_URL;
   if (url) {
-    const pool = new Pool({ connectionString: url, max: 5 });
+    const pool = new Pool({ connectionString: url, max: 5, connectionTimeoutMillis: 10_000 });
+    // Neon drops idle connections. Without a listener that would crash the process.
+    pool.on("error", (error) => console.warn("Idle database connection dropped", error.message));
     attachDatabasePool(pool);
     return drizzle(pool, { schema });
   }

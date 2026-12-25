@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TABLE, depthOf, limitEdge, placeDeals, tableEdge, type MatDeal } from "@/mat/placement";
+import { TABLE, depthOf, limitEdge, placeDeals, tableEdge, type MatDeal } from "@/desk/placement";
 
 const deal = (id: string, days: number, limit = 2, stage: MatDeal["stage"] = "lead"): MatDeal => ({ id, days, limit, stage });
 const find = (id: string, deals: MatDeal[]) => placeDeals(deals).find((entry) => entry.id === id)!;

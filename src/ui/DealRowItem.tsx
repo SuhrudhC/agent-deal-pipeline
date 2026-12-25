@@ -1,20 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Day } from "@/domain/calendar";
 import { STAGE_LABEL } from "@/domain/stages";
 import type { DealView } from "@/view/deal";
 import { relativeDay } from "@/view/format";
+import { ContractChecklist, WordsForm } from "./DealActions";
 import { ReasonIcon } from "./icons";
 import { TouchForm } from "./TouchForm";
 import { useChange } from "./useChange";
 
 /** One line of Daniel's morning. Opens in place, so handling a deal never loses the list. */
-export function MorningRow({ deal, today }: { deal: DealView; today: Day }) {
+export function MorningRow({ deal, today, saved, onSaved }: { deal: DealView; today: Day; saved: boolean; onSaved: () => void }) {
   const [open, setOpen] = useState(false);
   const [top, ...more] = deal.reasons;
   if (!top) return null;
+  const done = () => {
+    setOpen(false);
+    onSaved();
+  };
+  const fixing = top.kind === "contract_late";
+  const answering = top.kind === "question";
   return (
     <li className={`row ${top.kind === "contract_late" ? "late" : ""}`}>
       <div className="row-head">
@@ -34,18 +41,32 @@ export function MorningRow({ deal, today }: { deal: DealView; today: Day }) {
             {deal.facts.nextStep && `. Next: ${deal.facts.nextStep.what}, ${relativeDay(deal.facts.nextStep.due, today)}`}
           </p>
         </div>
-        {deal.silence ? (
-          <button className="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-            {open ? "Close" : "Log it"}
-          </button>
-        ) : (
-          <Link className="button" href={`/deal/${deal.id}`}>
-            Open
-          </Link>
-        )}
+        <button className="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? "Close" : fixing ? "Fix it" : answering ? "Answer" : "Log it"}
+        </button>
       </div>
-      {open && <TouchForm deal={deal} today={today} onSaved={() => setOpen(false)} />}
+      {saved && !open && <SavedNotice>Saved. It stays here: {top.text}.</SavedNotice>}
+      {open && (
+        <div className="row-open">
+          {answering && (
+            <WordsForm deal={deal} type="question_answered" label="Your answer" button="Answer Priya" onSaved={done} />
+          )}
+          {fixing && <ContractChecklist deal={deal} today={today} readOnly={false} onSaved={done} />}
+          {!answering && <TouchForm deal={deal} today={today} onSaved={done} />}
+        </div>
+      )}
     </li>
+  );
+}
+
+/** Says a change was kept, and takes the keyboard and screen reader to it. */
+export function SavedNotice({ children }: { children: ReactNode }) {
+  const notice = useRef<HTMLDivElement>(null);
+  useEffect(() => notice.current?.focus(), []);
+  return (
+    <div className="saved" role="status" tabIndex={-1} ref={notice}>
+      {children}
+    </div>
   );
 }
 

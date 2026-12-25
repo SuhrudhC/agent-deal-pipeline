@@ -2,16 +2,12 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { getDb } from "@/db/client";
 import { findWorkspace, loadDeals, touchWorkspace, type Workspace } from "@/db/workspaces";
-import type { AgentId } from "@/domain/agents";
 import { centralDay, type Day } from "@/domain/calendar";
 import type { Actor } from "@/domain/events";
 
 const WORKSPACE_COOKIE = "workspace";
 const ROLE_COOKIE = "role";
 const NINETY_DAYS = 60 * 60 * 24 * 90;
-
-/** The demo has one agent you can be. The others are there for Priya to compare. */
-export const DEMO_AGENT: AgentId = "daniel";
 
 export interface Session {
   workspace: Workspace;

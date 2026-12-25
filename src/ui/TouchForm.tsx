@@ -119,10 +119,12 @@ export function TouchForm({ deal, today, onSaved }: { deal: DealView; today: Day
               )}
             </Field>
           </div>
-          <label className="check">
-            <input type="checkbox" checked={waiting} onChange={(event) => setWaiting(event.target.checked)} />
-            They asked for time. Don’t flag this as quiet until then.
-          </label>
+          {outcome !== "no_answer" && (
+            <label className="check">
+              <input type="checkbox" checked={waiting} onChange={(event) => setWaiting(event.target.checked)} />
+              They asked for time. Don’t flag this as quiet until then.
+            </label>
+          )}
           <FormProblem problems={problems} shown={["note", "nextStep"]} />
           <button className="button primary" disabled={pending}>
             {pending ? "Saving" : "Save"}

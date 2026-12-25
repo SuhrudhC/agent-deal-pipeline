@@ -18,69 +18,130 @@ export interface SellerSafeFacts {
 export const MAX_DRAFT_LENGTH = 480;
 
 const MONTHS =
-  "january|february|march|april|may|june|july|august|september|october|november|december";
-const MONTH_DAY = new RegExp(`\\b(${MONTHS}|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b`, "gi");
-const SLASH_DATE = /\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g;
-const LOOSE_DATE =
-  /\b(?:today|tonight|tomorrow|(?:next|this) (?:week|month|weekend)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/gi;
-const MONEY = /\$\s?\d[\d,]*(?:\.\d+)?\s?[km]?\b|\b\d[\d,]*(?:\.\d+)?\s?k\b|\b\d{1,3}(?:,\d{3})+\b|\b\d{5,}\b/gi;
-const SPELLED_MONEY = /\b(?:hundred|thousand|million|grand)\b/i;
-const STREET =
-  /\b\d{2,6}\s+(?:[A-Z][a-z]+\s+){1,3}(?:St|Ln|Dr|Ct|Ave|Blvd|Rd|Way|Street|Lane|Drive|Court|Avenue|Boulevard|Road)\b/g;
+  "january|february|march|april|may|june|july|august|september|october|november|december".split("|");
+const WEEKDAYS = "sunday|monday|tuesday|wednesday|thursday|friday|saturday".split("|");
+const MONTH = [...MONTHS, "jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec"].join("|");
+
+const MONEY =
+  /\$\s?\d[\d,]*(?:\.\d+)?\s?[km]?\b|\b\d[\d,]*(?:\.\d+)?\s?(?:k|thou|thousand|grand|m|mil|million)\b|\b\d{1,3}(?:,\d{3})+\b|\b\d{5,}\b|\b(?:up to|at|for|do|around|about|offer(?:ing)?) \d{3}\b(?! \w+ (?:st|ln|dr|ct|ave|blvd|rd)\b)/gi;
+const SPELLED_MONEY = /\b(?:hundred|thousand|million|grand)\b/gi;
+const DATES = [
+  new RegExp(`\\b(?:${MONTH})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b(?:,?\\s+\\d{4})?`, "gi"),
+  new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:${MONTH})\\b(?:,?\\s+\\d{4})?`, "gi"),
+  /\b\d{4}-\d{2}-\d{2}\b/g,
+  /\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g,
+  /\bon the \d{1,2}(?:st|nd|rd|th)\b/gi,
+];
+const LOOSE_DATES = [
+  /\b(?:today|tonight|tomorrow|(?:next|this) (?:week|month|weekend)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/gi,
+  /\bin (?:\d+|a few|two|three) (?:days?|weeks?)\b/gi,
+  /\b(?:Mon|Tues?|Wed|Thu(?:rs?)?|Fri|Sat|Sun)\b/g,
+];
+/** "Thanks for talking today" looks back. It promises nothing. */
+const LOOKING_BACK = /\b(?:thanks|thank you|spoke|talked|called|met|tried)\b[^.!?]*\btoday\b/gi;
+
+const STREET_ENDS: Record<string, string> = {
+  street: "st", lane: "ln", drive: "dr", court: "ct", avenue: "ave", boulevard: "blvd", road: "rd",
+};
+const STREETS = [
+  /\b\d{2,6}\s+(?:[A-Z][a-z]+\s+){1,3}(?:Way|Drive|Court)\b/g,
+  /\b\d{2,6}\s+(?:[a-z]+\s+){1,3}(?:st|ln|dr|ct|ave|blvd|rd|street|lane|avenue|boulevard|road)\b/gi,
+];
 const INTERNAL =
-  /\b(?:arv|after[- ]repair|repair (?:estimate|cost|budget)s?|our (?:max|maximum|ceiling|limit)|profit|margin|spread|wholesale|investors?|assignment fee)\b/i;
-const LINK = /https?:|www\./i;
-const PLACEHOLDER = /\[[^\]]*\]|\{[^}]*\}/;
+  /\b(?:arv|after[- ]repair|repair (?:estimate|cost|budget)s?|rehab|our (?:max|maximum|ceiling|limit)|profit|margin|spread|wholesale|resale(?: value)?|resell|flip|end buyer|investors?|assignment fee)\b/gi;
+const CLAIMS =
+  /\b(?:guarante\w*|promis\w*|foreclos\w*|evict\w*|lawsuit|legal action|lawyers?|liens?|title (?:is|was|has been|will be) clear\w*|penalt\w*|last chance|final offer|or else|repossess\w*|the bank will)\b/gi;
+const LINK = /https?:|www\./gi;
+const PLACEHOLDER = /\[[^\]]*\]|\{[^}]*\}/g;
 
-/** Everything in a draft that the record does not back up. Empty means it is safe to show. */
-export function draftProblems(text: string, facts: SellerSafeFacts): string[] {
+/**
+ * Everything in a draft that the record does not back up. Empty means it is safe to show.
+ * `strict` is for the model's drafts: any number left unexplained is refused, not only odd ones.
+ */
+export function draftProblems(text: string, facts: SellerSafeFacts, strict = false): string[] {
   const problems: string[] = [];
-  const add = (found: string | undefined, why: string) => {
-    if (found) problems.push(`"${found.trim()}" ${why}`);
+  const add = (found: readonly string[], why: string) => {
+    for (const words of new Set(found.map((entry) => entry.trim()))) problems.push(`"${words}" ${why}`);
   };
+  const saidByAgent = (words: string) => containsWords(facts.mention, words);
 
-  const otherStreet = [...text.matchAll(STREET)].find(([street]) => !sameText(street, facts.address));
-  add(otherStreet?.[0], "is not this property's address");
+  const streets = findAll(text, STREETS);
+  const own = streetKey(facts.address);
+  add(streets.filter((street) => !streetKey(street).endsWith(own)), "is not this property's address");
 
-  const rest = text.replaceAll(facts.address, " ");
-  const wrongMoney = [...rest.matchAll(MONEY)].find(([amount]) => toDollars(amount) !== facts.price);
-  add(wrongMoney?.[0], "does not match a price the seller has seen");
-  add(rest.match(SPELLED_MONEY)?.[0], "spells out an amount. Use figures so it can be checked");
+  let rest = streets.reduce((left, street) => left.replaceAll(street, " "), text.replaceAll(facts.address, " "));
+  rest = rest.replace(/\b[A-Z]{2} \d{5}\b/g, " ").replace(/\bthanks a million\b/gi, " ");
+  if (facts.closingOn) rest = rest.replace(closingPattern(facts.closingOn), " ");
 
-  const wrongDate = [...rest.matchAll(MONTH_DAY)].find(
-    ([, month, day]) => !isClosingDate(month!, Number(day), facts.closingOn),
+  add(
+    findAll(rest, DATES).filter((date) => !saidByAgent(date)),
+    "is not a date on this deal",
   );
-  const saidByAgent = (words: string) => facts.mention.toLowerCase().includes(words.toLowerCase());
-  if (wrongDate && !saidByAgent(wrongDate[0])) add(wrongDate[0], "is not a date on this deal");
-  const loose = [...rest.matchAll(SLASH_DATE), ...rest.matchAll(LOOSE_DATE)];
-  add(loose.find(([words]) => !saidByAgent(words))?.[0], "is a date nobody has agreed to");
+  const looking = rest.replace(LOOKING_BACK, " ");
+  add(
+    findAll(looking, LOOSE_DATES).filter((words) => !saidByAgent(words)),
+    "is a date nobody has agreed to",
+  );
+  for (const pattern of [...DATES, ...LOOSE_DATES]) rest = rest.replace(pattern, " ");
 
-  add(rest.match(INTERNAL)?.[0], "is internal and must not reach the seller");
-  add(rest.match(LINK)?.[0], "is a link");
-  add(rest.match(PLACEHOLDER)?.[0], "is a blank left unfilled");
+  const amounts = findAll(rest, [MONEY]);
+  add(amounts.filter((amount) => toDollars(amount) !== facts.price), "does not match a price the seller has seen");
+  rest = rest.replace(MONEY, " ");
+  add(findAll(rest, [SPELLED_MONEY]), "spells out an amount. Use figures so it can be checked");
+  if (strict) add(findAll(rest, [/\d+/g]).filter((number) => !saidByAgent(number)), "is a number the record does not have");
+
+  add(findAll(rest, [INTERNAL]), "is internal and must not reach the seller");
+  add(findAll(rest, [CLAIMS]), "is a promise, a threat or a legal claim. Talk about it by phone");
+  add(findAll(rest, [LINK]), "is a link");
+  add(findAll(rest, [PLACEHOLDER]), "is a blank left unfilled");
   if (text.trim().length === 0) problems.push("The message is empty");
   if (text.length > MAX_DRAFT_LENGTH) problems.push(`Longer than ${MAX_DRAFT_LENGTH} characters`);
   return problems;
 }
 
-const sameText = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const findAll = (text: string, patterns: readonly RegExp[]): string[] =>
+  patterns.flatMap((pattern) => [...text.matchAll(pattern)].map(([found]) => found));
+
+function containsWords(text: string, words: string): boolean {
+  const escaped = words.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![\\w/])${escaped}(?![\\w/])`, "i").test(text);
+}
+
+/** "5139 Elm Street" and "5139 elm st" are the same place. */
+const streetKey = (street: string) =>
+  street
+    .toLowerCase()
+    .split(/\s+/)
+    .map((word) => STREET_ENDS[word] ?? word)
+    .join(" ");
 
 function toDollars(amount: string): number {
   const digits = Number(amount.replace(/[^\d.]/g, ""));
-  if (/k\b/i.test(amount)) return digits * 1_000;
-  if (/m\b/i.test(amount)) return digits * 1_000_000;
-  return digits;
+  if (/\d\s?(?:k|thou|thousand|grand)\b/i.test(amount)) return digits * 1_000;
+  if (/\d\s?(?:m|mil|million)\b/i.test(amount)) return digits * 1_000_000;
+  // "We can do 290" means thousands to anyone who sells houses.
+  return /[a-z] \d{3}$/i.test(amount) ? digits * 1_000 : digits;
 }
 
-function isClosingDate(month: string, day: number, closingOn: Day | null): boolean {
-  if (!closingOn) return false;
-  const monthNumber = MONTHS.split("|").findIndex((name) => name.startsWith(month.slice(0, 3).toLowerCase())) + 1;
-  return Number(closingOn.slice(5, 7)) === monthNumber && Number(closingOn.slice(8, 10)) === day;
+/** Every ordinary way to write the closing date. A wrong weekday or year does not match. */
+function closingPattern(closingOn: Day): RegExp {
+  const [year, month, day] = closingOn.split("-").map(Number) as [number, number, number];
+  const name = MONTHS[month - 1]!;
+  const weekday = WEEKDAYS[new Date(`${closingOn}T00:00:00Z`).getUTCDay()]!;
+  const names = `(?:${name}|${name.slice(0, 3)}\\.?${name === "september" ? "|sept\\.?" : ""})`;
+  const date = `0?${day}(?:st|nd|rd|th)?`;
+  const inWords = `(?:${names} ${date}|${date} (?:of )?${names})(?:,? ${year})?`;
+  const inFigures = `0?${month}/0?${day}(?:/(?:${year}|${year % 100}))?`;
+  return new RegExp(
+    `\\b(?:(?:${weekday}|${weekday.slice(0, 3)}\\.?),? )?(?:${inWords}|${inFigures}|${closingOn})(?![\\w/-]|,? \\d{4})`,
+    "gi",
+  );
 }
 
-/** Used when no model is available, or when the model's draft fails the checks. */
+/**
+ * Used when no model is available, or when the model's draft fails the checks.
+ * It leaves out Daniel's note, which is often an instruction and not something to say to a seller.
+ */
 export function templateDraft(facts: SellerSafeFacts): string {
-  const about = facts.mention.trim().replace(/[.!?]*$/, "");
-  const middle = about ? `${about}.` : "I wanted to check in and see where things stand for you.";
-  return `Hi ${facts.sellerFirstName}, it's ${facts.agentName} about ${facts.address}. ${middle} When is a good time to talk?`;
+  return `Hi ${facts.sellerFirstName}, it's ${facts.agentName} about ${facts.address}. I wanted to check in and see where things stand for you. When is a good time to talk?`;
 }

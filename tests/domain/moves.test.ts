@@ -162,3 +162,41 @@ describe("when the closing date has passed", () => {
     expect(kinds(d, day)).not.toContain("contract_late");
   });
 });
+
+describe("contract terms", () => {
+  const signed = [["2026-03-02", created], ["2026-03-02", toContract("2026-04-10")]] as const;
+  const signedDeal = () => history(...signed.map((entry) => [...entry] as [string, typeof created]));
+
+  it("are gone once the deal goes back to talking, so the next contract asks again", () => {
+    const events = history(...signed.map((entry) => [...entry] as [string, typeof created]), [
+      "2026-03-04", { type: "moved", to: "negotiating", reason: "Inspection found water damage" },
+    ]);
+    const facts = replay(events);
+    expect(facts).toMatchObject({ agreedPrice: null, closingOn: null, contractItems: [], offerPrice: 150_000 });
+    expect(Object.keys(moveProblems(facts, { to: "under_contract", nextStep: step("2026-03-06") }, today)).sort()).toEqual([
+      "agreedPrice",
+      "closingOn",
+    ]);
+  });
+
+  it("cannot be slipped in by a move to another stage", () => {
+    const events = history(["2026-03-02", created], [
+      "2026-03-02", { type: "moved", to: "offer_out", offerPrice: 150_000, agreedPrice: 1, closingOn: "2026-04-10" },
+    ]);
+    expect(replay(events)).toMatchObject({ agreedPrice: null, closingOn: null });
+  });
+
+  it("stay on record when the deal falls apart", () => {
+    const events = [...signedDeal(), {
+      seq: 3, on: "2026-03-04", actor: "agent", type: "moved", to: "fell_apart", fellApartReason: "title",
+    } as const];
+    expect(replay(events).agreedPrice).toBe(160_000);
+  });
+});
+
+describe("waiting on the seller", () => {
+  it("is allowed again after a reopened deal, whatever happened before it fell apart", () => {
+    const ended = deal({ stage: "fell_apart", waitedSinceContact: true, nextStep: null, fellApart: { reason: "price_gap", from: "lead", checkBackOn: null } });
+    expect(moveProblems(ended, { to: "lead", nextStep: step("2026-03-06", true) }, today)).toEqual({});
+  });
+});

@@ -14,8 +14,8 @@ import {
 } from "@/domain/stages";
 import type { MoveRequest } from "@/domain/transitions";
 import type { DealView } from "@/view/deal";
-import { longDay, relativeDay } from "@/view/format";
-import { Field, FormProblem, readPrice } from "./Field";
+import { dollars, longDay, relativeDay } from "@/view/format";
+import { Field, FormProblem, priceProblem, readPrice } from "./Field";
 import { useChange } from "./useChange";
 
 type Props = { deal: DealView; today: Day };
@@ -33,6 +33,7 @@ export function MoveForm({ deal, today }: Props) {
   const { facts } = deal;
   const [to, setTo] = useState<Stage | "">("");
   const [form, setForm] = useState<Record<string, string>>({});
+  const [unread, setUnread] = useState<Record<string, string>>({});
   const set = (name: string) => (value: string) => setForm((old) => ({ ...old, [name]: value }));
   const options = destinations(deal);
   if (options.length === 0) return null;
@@ -42,6 +43,8 @@ export function MoveForm({ deal, today }: Props) {
   const back = live && isLive(facts.stage) && stageIndex(to) < stageIndex(facts.stage);
   const needsOffer = live && stageIndex(to) >= stageIndex("offer_out") && facts.offerPrice === null;
   const signing = to === "under_contract";
+  const reoffering = to === "offer_out" && back;
+  const open = facts.stage === "under_contract" ? facts.contractItems.filter((item) => !item.done) : [];
 
   const submit = () => {
     if (to === "") return;
@@ -58,13 +61,21 @@ export function MoveForm({ deal, today }: Props) {
       theyContactedUs: form.theyContactedUs === "yes" ? true : undefined,
       nextStep: live && form.what ? { what: form.what, due: form.due || today } : undefined,
     };
+    const misread = Object.fromEntries(
+      ["offerPrice", "agreedPrice"].flatMap((name) => {
+        const problem = priceProblem(form[name] ?? "");
+        return problem ? [[name, problem]] : [];
+      }),
+    );
+    setUnread(misread);
+    if (Object.keys(misread).length > 0) return;
     send({ type: "moved", ...move }, () => {
       setTo("");
       setForm({});
     });
   };
 
-  const input = (name: string, label: string, type = "text", problem = problems[name]) => (
+  const input = (name: string, label: string, type = "text", problem = unread[name] ?? problems[name]) => (
     <Field label={label} problem={problem}>
       {(props) => (
         <input
@@ -102,7 +113,12 @@ export function MoveForm({ deal, today }: Props) {
     >
       <Field label={reopening ? "Reopen this deal" : "Move to"} problem={problems.to}>
         {(props) => (
-          <select {...props} value={to} onChange={(event) => setTo(event.target.value as Stage | "")}>
+          <select {...props} value={to} onChange={(event) => {
+              // What was typed for one stage must not travel along to another.
+              setTo(event.target.value as Stage | "");
+              setForm({});
+              setUnread({});
+            }}>
             <option value="">Pick a stage</option>
             {options.map((stage) => (
               <option key={stage} value={stage}>
@@ -113,9 +129,13 @@ export function MoveForm({ deal, today }: Props) {
         )}
       </Field>
       {needsOffer && input("offerPrice", "Our offer")}
+      {reoffering && facts.offerPrice !== null && input("offerPrice", `Our offer, if it is no longer ${dollars(facts.offerPrice)}`)}
       {signing && input("agreedPrice", "Agreed price")}
       {signing && input("closingOn", "Closing date", "date")}
       {back && input("reason", "Why it moved back")}
+      {to === "closed" && open.length > 0 && (
+        <p>Not ticked off yet: {open.map((item) => CONTRACT_ITEMS[item.kind].toLowerCase()).join(", ")}.</p>
+      )}
       {to === "closed" && check("funded", "The money has arrived")}
       {to === "fell_apart" && (
         <>
@@ -157,7 +177,7 @@ export function MoveForm({ deal, today }: Props) {
   );
 }
 
-export function ContractChecklist({ deal, today, readOnly }: Props & { readOnly: boolean }) {
+export function ContractChecklist({ deal, today, readOnly, onSaved }: Props & { readOnly: boolean; onSaved?: () => void }) {
   const { send, pending, problems } = useChange(deal);
   const [closingOn, setClosingOn] = useState("");
   const [reason, setReason] = useState("");
@@ -165,7 +185,7 @@ export function ContractChecklist({ deal, today, readOnly }: Props & { readOnly:
     (kind) => deal.facts.contractItems.find((item) => item.kind === kind) ?? [],
   );
   const save = (kind: ContractItemKind, due: Day, done: boolean) =>
-    due && send({ type: "contract_item_set", kind, due, done });
+    due && send({ type: "contract_item_set", kind, due, done }, onSaved);
   return (
     <section>
       <h2>Contract</h2>
@@ -235,11 +255,13 @@ export function WordsForm({
   type,
   label,
   button,
+  onSaved,
 }: {
   deal: DealView;
   type: "noted" | "question_asked" | "question_answered";
   label: string;
   button: string;
+  onSaved?: () => void;
 }) {
   const { send, pending, problems } = useChange(deal);
   const [text, setText] = useState("");
@@ -248,7 +270,10 @@ export function WordsForm({
       className="stack"
       onSubmit={(event) => {
         event.preventDefault();
-        send({ type, text }, () => setText(""));
+        send({ type, text }, () => {
+          setText("");
+          onSaved?.();
+        });
       }}
     >
       <Field label={label} problem={problems.text ?? problems.form}>
@@ -316,15 +341,19 @@ export function KeepForm({ deal, today }: Props) {
 export function OfferForm({ deal }: { deal: DealView }) {
   const { send, pending, problems } = useChange(deal);
   const [offer, setOffer] = useState("");
+  const [unread, setUnread] = useState<string>();
   return (
     <form
       className="stack"
       onSubmit={(event) => {
         event.preventDefault();
-        send({ type: "offer_revised", offerPrice: readPrice(offer) ?? 0 }, () => setOffer(""));
+        const offerPrice = readPrice(offer);
+        if (offerPrice === undefined) return setUnread(priceProblem(offer) ?? "Enter our offer.");
+        setUnread(undefined);
+        send({ type: "offer_revised", offerPrice }, () => setOffer(""));
       }}
     >
-      <Field label="New offer" problem={problems.offerPrice ?? problems.form}>
+      <Field label="New offer" problem={unread ?? problems.offerPrice ?? problems.form}>
         {(props) => <input {...props} inputMode="numeric" value={offer} onChange={(e) => setOffer(e.target.value)} />}
       </Field>
       <button className="button" disabled={pending}>

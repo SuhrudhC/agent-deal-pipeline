@@ -1,16 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { createLead } from "@/server/actions";
-import { Field, FormProblem, readPrice } from "./Field";
+import { Field, FormProblem, priceProblem, readPrice } from "./Field";
+import { useAttempt } from "./useChange";
 
 export function LeadForm() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [problems, setProblems] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
-  const attempt = useRef<string | null>(null);
+  const attempt = useAttempt();
 
   if (!open) {
     return (
@@ -21,18 +22,19 @@ export function LeadForm() {
   }
   const submit = (form: FormData) =>
     start(async () => {
-      attempt.current ??= crypto.randomUUID();
       const text = (name: string) => String(form.get(name) ?? "");
+      const unread = priceProblem(text("askingPrice"));
+      if (unread) return setProblems({ askingPrice: unread });
+      const lead = {
+        seller: text("seller"),
+        phone: text("phone"),
+        address: text("address"),
+        askingPrice: readPrice(text("askingPrice")) ?? 0,
+      };
       try {
-        const result = await createLead({
-          actionId: attempt.current,
-          seller: text("seller"),
-          phone: text("phone"),
-          address: text("address"),
-          askingPrice: readPrice(text("askingPrice")) ?? 0,
-        });
+        const result = await createLead({ ...lead, actionId: attempt.idFor(lead) });
         if (!result.ok) return setProblems(result.problems);
-        attempt.current = null;
+        attempt.done();
         setOpen(false);
         setProblems({});
         router.push(`/deal/${result.id}`);
@@ -66,7 +68,15 @@ export function LeadForm() {
         <button className="button primary" disabled={pending}>
           {pending ? "Adding" : "Add lead"}
         </button>
-        <button type="button" className="link" onClick={() => setOpen(false)}>
+        <button
+          type="button"
+          className="link"
+          onClick={() => {
+            attempt.done();
+            setProblems({});
+            setOpen(false);
+          }}
+        >
           Cancel
         </button>
       </div>

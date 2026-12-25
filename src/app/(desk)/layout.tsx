@@ -3,16 +3,17 @@ import type { ReactNode } from "react";
 import { daysBetween } from "@/domain/calendar";
 import { openDemo } from "@/server/actions";
 import { getPageData } from "@/server/page";
+import { teamView } from "@/view/team";
 import { isLive } from "@/domain/stages";
-import { MatPanel, type MatDealView } from "@/mat/MatPanel";
+import { DeskPanel, type DeskDeal } from "@/desk/DeskPanel";
 import { DemoMenu } from "@/ui/DemoMenu";
 import { Tabs } from "@/ui/Tabs";
 
 export default async function DeskLayout({ children }: { children: ReactNode }) {
-  const { role, workspace, today, deals, mine } = await getPageData();
+  const { role, workspace, today, deals, mine, rows } = await getPageData();
   const isAgent = role === "agent";
   const canOpen = new Set(mine.map((deal) => deal.id));
-  const onMat = deals.flatMap((deal): MatDealView[] => {
+  const onMat = deals.flatMap((deal): DeskDeal[] => {
     const { stage } = deal.facts;
     if (!isLive(stage) || !deal.silence) return [];
     const { id, agent, agentName, address } = deal;
@@ -30,6 +31,7 @@ export default async function DeskLayout({ children }: { children: ReactNode }) 
       },
     ];
   });
+  const { jam } = teamView(rows, deals, today);
   return (
     <div className="desk">
       <header className="bar">
@@ -59,7 +61,7 @@ export default async function DeskLayout({ children }: { children: ReactNode }) 
         />
       </header>
       <main className="sheet">{children}</main>
-      <MatPanel deals={onMat} role={role} />
+      <DeskPanel deals={onMat} role={role} jam={jam && { stage: jam.stage, stuck: jam.stuck }} />
     </div>
   );
 }

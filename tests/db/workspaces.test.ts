@@ -7,7 +7,7 @@ import { deals, workspaces } from "@/db/schema";
 import {
   addLead,
   claimDraft,
-  createWorkspace,
+  createWorkspace as create,
   findWorkspace,
   loadDeals,
   resetWorkspace,
@@ -17,6 +17,7 @@ import { replay } from "@/domain/events";
 const NOW = new Date("2026-12-28T15:00:00Z");
 const TODAY = "2026-12-28";
 let db: Db;
+const createWorkspace = async (into: Db, now: Date) => (await create(into, now))!;
 beforeAll(async () => {
   db = await openLocalDb();
 });
@@ -58,6 +59,19 @@ describe("a visitor's workspace", () => {
 });
 
 describe("limits on a public demo", () => {
+  it("when full, removes copies nobody opened lately, and turns people away before removing a live one", async () => {
+    const crowded = await openLocalDb();
+    const copies = (count: number, name: string, lastSeenAt: Date) =>
+      crowded.insert(workspaces).values(
+        Array.from({ length: count }, (_, n) => ({ id: `${name}${n}`, token: `${name}${n}`, seededOn: TODAY, lastSeenAt })),
+      );
+    await copies(1499, "live", NOW);
+    await copies(1, "last-week", new Date("2026-12-21T15:00:00Z"));
+    expect(await create(crowded, NOW)).not.toBeNull();
+    expect(await create(crowded, NOW)).toBeNull();
+    expect((await crowded.select().from(workspaces)).filter(({ id }) => id.startsWith("live"))).toHaveLength(1499);
+  });
+
   it("adds a lead once even if the form is sent twice", async () => {
     const { id: workspaceId } = await createWorkspace(db, NOW);
     const lead = { workspaceId, agent: "daniel", seller: "New Person", phone: "555-0199", address: "9 New St", askingPrice: 0, actionId: "lead-1", today: TODAY } as const;

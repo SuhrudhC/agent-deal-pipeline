@@ -7,7 +7,6 @@ import { dollars, longDay, plural, relativeDay } from "./format";
 export interface HistoryLine {
   seq: number;
   on: Day;
-  by: string;
   title: string;
   quote: string | null;
   undone: boolean;
@@ -27,14 +26,13 @@ const MISSED: Record<Channel, string> = {
 };
 
 /** Newest first. Undone entries stay, marked, so the record never quietly changes. */
-export function historyLines(events: readonly DealEvent[], agentName: string): HistoryLine[] {
+export function historyLines(events: readonly DealEvent[]): HistoryLine[] {
   const counted = new Set(effectiveEvents(events).map((event) => event.seq));
   return events
     .filter((event) => event.type !== "undone")
     .map((event) => ({
       seq: event.seq,
       on: event.on,
-      by: event.actor === "manager" ? "Priya" : agentName,
       ...describe(event),
       undone: !counted.has(event.seq),
     }))
@@ -55,7 +53,7 @@ function describe(event: DealEvent): { title: string; quote: string | null } {
       );
     case "moved": {
       const why = event.fellApartReason ? FELL_APART_REASONS[event.fellApartReason] : null;
-      const price = event.agreedPrice ?? event.offerPrice;
+      const price = event.to === "under_contract" ? event.agreedPrice : event.to === "offer_out" ? event.offerPrice : null;
       const amount = price ? ` at ${dollars(price)}` : "";
       return line(
         why ? `Fell apart: ${why}` : `Moved to ${STAGE_LABEL[event.to]}${amount}`,

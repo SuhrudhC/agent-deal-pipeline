@@ -8,15 +8,17 @@ import type { Db } from "./client";
 import { dealEvents, deals, workspaces } from "./schema";
 
 const IDLE_DAYS = 30;
+/** A copy someone opened this recently is never removed, however full the demo is. */
+const PROTECTED_DAYS = 2;
 const CLEANUP_BATCH = 10;
 const MAX_WORKSPACES = 1500;
 
 export type Workspace = typeof workspaces.$inferSelect;
 export type DealRow = typeof deals.$inferSelect & { events: DealEvent[] };
 
-/** Makes a visitor their own seeded copy of the demo. */
-export async function createWorkspace(db: Db, now: Date): Promise<Workspace> {
-  await makeRoom(db, now);
+/** Makes a visitor their own seeded copy of the demo. Returns null when every copy is in use. */
+export async function createWorkspace(db: Db, now: Date): Promise<Workspace | null> {
+  if (!(await makeRoom(db, now))) return null;
 
   const today = centralDay(now);
   const workspace = {
@@ -160,17 +162,19 @@ async function insertSeed(db: Db, workspaceId: string, today: Day): Promise<void
   );
 }
 
-/** Drops a few idle workspaces, and the longest-unused ones if the demo is full. */
-async function makeRoom(db: Db, now: Date): Promise<void> {
-  const cutoff = new Date(`${addDays(centralDay(now), -IDLE_DAYS)}T00:00:00Z`);
+/** Drops a few idle workspaces, sooner if the demo is full. False when nothing can be spared. */
+async function makeRoom(db: Db, now: Date): Promise<boolean> {
   const [total] = await db.select({ value: count() }).from(workspaces);
   const full = (total?.value ?? 0) >= MAX_WORKSPACES;
+  const kept = full ? PROTECTED_DAYS : IDLE_DAYS;
+  const cutoff = new Date(`${addDays(centralDay(now), -kept)}T00:00:00Z`);
   const spare = await db
     .select({ id: workspaces.id })
     .from(workspaces)
-    .where(full ? undefined : lt(workspaces.lastSeenAt, cutoff))
+    .where(lt(workspaces.lastSeenAt, cutoff))
     .orderBy(asc(workspaces.lastSeenAt))
     .limit(CLEANUP_BATCH);
-  if (spare.length === 0) return;
+  if (spare.length === 0) return !full;
   await db.delete(workspaces).where(inArray(workspaces.id, spare.map((row) => row.id)));
+  return true;
 }

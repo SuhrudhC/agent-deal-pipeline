@@ -45,7 +45,7 @@ export function DraftMessage({ deal }: { deal: DealView }) {
       {draft && (
         <>
           <Field
-            label={draft.source === "ai" ? "Drafted by AI. Read it before you send it" : "From a template, not AI. Edit it to sound like you"}
+            label={draft.source === "ai" ? "Drafted by AI. Read it before you send it" : `From a template, not AI. ${mention.trim() ? "Add what you wanted to mention" : "Edit it to sound like you"}`}
             hint={`${text.length} of ${MAX_DRAFT_LENGTH} characters`}
           >
             {(props) => <textarea {...props} rows={5} value={text} onChange={(event) => setText(event.target.value)} />}

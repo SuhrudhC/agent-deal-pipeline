@@ -7,25 +7,39 @@ import { changeDeal } from "@/server/actions";
 type Target = { id: string; version: number };
 
 /**
- * Sends one change to a deal. The same attempt keeps its id until it succeeds,
- * so a double tap or a retry after lost signal is saved once.
+ * One id per attempt. Sending the same thing again keeps the id, so a retry after lost signal is
+ * saved once. Changing what is sent makes it a new attempt, so the correction is not ignored.
  */
+export function useAttempt() {
+  const last = useRef<{ id: string; content: string } | null>(null);
+  return {
+    idFor(content: unknown): string {
+      const key = JSON.stringify(content);
+      if (last.current?.content !== key) last.current = { id: crypto.randomUUID(), content: key };
+      return last.current.id;
+    },
+    done: () => {
+      last.current = null;
+    },
+  };
+}
+
+/** Sends one change to a deal. */
 export function useChange(deal: Target) {
   const [problems, setProblems] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
-  const attempt = useRef<string | null>(null);
+  const attempt = useAttempt();
 
   const send = (action: DealAction, onSaved?: () => void) =>
     start(async () => {
-      attempt.current ??= crypto.randomUUID();
       try {
         const result = await changeDeal({
           dealId: deal.id,
           version: deal.version,
-          actionId: attempt.current,
+          actionId: attempt.idFor({ deal: deal.id, action }),
           action,
         });
-        attempt.current = null;
+        attempt.done();
         if (!result.ok) return setProblems(result.problems);
         setProblems({});
         onSaved?.();

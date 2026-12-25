@@ -4,7 +4,11 @@ import type { TouchOutcome } from "./events";
 import type { LiveStage } from "./stages";
 
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const MONTHS =
+  "january|february|march|april|may|june|july|august|september|october|november|december".split("|");
+const MONTH = [...MONTHS, ...MONTHS.map((name) => `${name.slice(0, 3)}\\.?`), "sept\\.?"].join("|");
+/** "Nov 3" said in December means last month, not a plan eleven months away. */
+const FURTHEST_AHEAD = 180;
 
 /** Finds the first date in a plain sentence, such as "call her back Thursday". Always from today on. */
 export function dayInText(text: string, today: Day): Day | null {
@@ -15,10 +19,9 @@ export function dayInText(text: string, today: Day): Day | null {
     match(words, /\bin (\d{1,2}) days?\b/, ([, count]) => addDays(today, Number(count))),
     match(words, /\bnext week\b/, () => addDays(today, 7)),
     match(words, new RegExp(`\\b(${WEEKDAYS.join("|")})\\b`), ([, name]) => nextWeekday(name!, today)),
-    match(words, new RegExp(`\\b(${MONTHS.join("|")})[a-z]*\\.? (\\d{1,2})\\b`), ([, month, day]) =>
-      nextMonthDay(MONTHS.indexOf(month!) + 1, Number(day), today),
+    match(words, new RegExp(`\\b(${MONTH}) (\\d{1,2})(?:st|nd|rd|th)?\\b`), ([, month, day]) =>
+      nextMonthDay(MONTHS.findIndex((name) => name.startsWith(month!.slice(0, 3))) + 1, Number(day), today),
     ),
-    match(words, /\b(\d{1,2})\/(\d{1,2})\b/, ([, month, day]) => nextMonthDay(Number(month), Number(day), today)),
   ].filter((entry) => entry !== null);
   return found.sort((a, b) => a.at - b.at)[0]?.day ?? null;
 }
@@ -39,7 +42,7 @@ function nextMonthDay(month: number, day: number, today: Day): Day | null {
   const year = Number(today.slice(0, 4));
   const thisYear = `${year}-${pad(month)}-${pad(day)}`;
   const candidate = thisYear >= today ? thisYear : `${year + 1}-${pad(month)}-${pad(day)}`;
-  return isDay(candidate) ? candidate : null;
+  return isDay(candidate) && candidate <= addDays(today, FURTHEST_AHEAD) ? candidate : null;
 }
 
 const AFTER_REACHING: Record<LiveStage, { what: string; days: number }> = {

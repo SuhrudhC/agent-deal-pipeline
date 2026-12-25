@@ -22,18 +22,18 @@ export interface Placed {
   used: number;
 }
 
-/** Table measurements, in scene units. The mat's near edge is exactly 100% of the limit. */
+/** Measurements in scene units. The mat's near edge is exactly 100% of the limit. */
 export const TABLE = {
   laneWidth: 2,
-  matLeft: -5.8,
-  matRight: 5.15,
-  matTop: -5.2,
   zeroAt: -3.85,
   perLimit: 4.5,
   blockWidth: 0.6,
   blockDepth: 0.68,
-  blockHeight: 0.26,
+  blockHeight: 0.24,
 } as const;
+
+/** The mat is larger than its lanes, so tools can lie on it without covering a deal. */
+export const MAT = { left: -6.6, right: 8.2, top: -7.4, thickness: 0.1 } as const;
 
 export const MAX_USED = 2;
 export const limitEdge = TABLE.zeroAt + TABLE.perLimit;

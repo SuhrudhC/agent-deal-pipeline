@@ -2,24 +2,49 @@ import { expect, test, type Page } from "@playwright/test";
 
 const open = async (page: Page, who: "Daniel" | "Priya") => {
   await page.goto("/");
-  await page.getByRole("button", { name: `Open as ${who}` }).click();
+  await page.getByRole("button", { name: `Open as ${who}` }).first().click();
   await page.waitForURL(who === "Daniel" ? "**/today" : "**/team");
 };
 
 test("Daniel handles a deal, it stays handled after a refresh, and he can undo it", async ({ page }) => {
   await open(page, "Daniel");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("16 deals need you.");
+  const headline = page.getByRole("heading", { level: 1 });
+  await expect(headline).toHaveText("15 deals need you.");
 
   const row = page.getByRole("listitem").filter({ hasText: "2245 Sycamore Blvd" }).first();
   await row.getByRole("button", { name: "Log it" }).click();
   await row.getByRole("button", { name: "Reached them" }).click();
   await row.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("15 deals need you.");
+  await expect(headline).toHaveText("14 deals need you.");
+  await expect(page.getByRole("status").filter({ hasText: "Saved. 2245 Sycamore Blvd is off your list." })).toBeFocused();
 
   await page.reload();
   await expect(page.getByRole("heading", { name: /Handled today/ })).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("16 deals need you.");
+  await expect(headline).toHaveText("15 deals need you.");
+});
+
+test("the most urgent deal can be fixed without leaving the list", async ({ page }) => {
+  await open(page, "Daniel");
+  const row = page.getByRole("listitem").filter({ hasText: "Title clearance is 2 days late" }).first();
+  await row.getByRole("button", { name: "Fix it" }).click();
+  await row.getByLabel("Title clearance", { exact: true }).click();
+  await expect(page.getByText("Title clearance is 2 days late")).toHaveCount(0);
+});
+
+test("a price typed the way people say it is understood, and nonsense is questioned", async ({ page }) => {
+  await open(page, "Daniel");
+  await page.getByRole("button", { name: "Add a lead" }).click();
+  await page.getByLabel("Seller").fill("Test Seller");
+  await page.getByLabel("Phone").fill("214-555-0188");
+  await page.getByLabel("Address").fill("12 Trial Ln");
+  await page.getByLabel("Asking price").fill("around 210");
+  await page.getByRole("button", { name: "Add lead" }).click();
+  await expect(page.getByText("Use figures, like 150000 or 150k.")).toBeVisible();
+  await page.getByLabel("Asking price").fill("210k");
+  await page.getByRole("button", { name: "Add lead" }).click();
+  await page.waitForURL("**/deal/**");
+  await expect(page.getByText("$210,000")).toBeVisible();
 });
 
 test("Daniel signs a deal, and is told exactly what is missing first", async ({ page }) => {
@@ -50,7 +75,20 @@ test("Priya sees the jam, asks a question, and Daniel finds it in his morning", 
 
   await page.getByRole("button", { name: "Switch to Daniel" }).click();
   await page.waitForURL("**/today");
-  await expect(page.getByText("Priya asked: Is the accountant the real hold up?")).toBeVisible();
+  const row = page.getByRole("listitem").filter({ hasText: "Priya asked: Is the accountant the real hold up?" });
+  await row.getByRole("button", { name: "Answer" }).click();
+  await row.getByLabel("Your answer").fill("Yes. She sees him Monday.");
+  await row.getByRole("button", { name: "Answer Priya" }).click();
+  await expect(page.getByText("Priya asked: Is the accountant")).toHaveCount(0);
+});
+
+test("Priya goes from the jam to the deals in it", async ({ page }) => {
+  await open(page, "Priya");
+  await page.getByRole("link", { name: "Offer out" }).click();
+  await page.waitForURL("**/deals?stage=offer_out");
+  await expect(page.getByLabel("Stage")).toHaveValue("offer_out");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(1);
+  await expect(page.getByRole("listitem").filter({ hasText: "Marcus" }).first()).toBeVisible();
 });
 
 test("a visitor cannot see another visitor's changes", async ({ page, browser }) => {

@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import type { DealRow } from "@/db/workspaces";
 import { viewDeal, type DealView } from "@/view/deal";
-import { DEMO_AGENT, getDeals, getSession, type Session } from "./session";
+import { DEMO_AGENT } from "@/domain/agents";
+import { getDeals, getSession, type Session } from "./session";
 
 export interface PageData extends Session {
   rows: DealRow[];

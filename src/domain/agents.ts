@@ -5,3 +5,6 @@ export const AGENTS = {
 } as const;
 
 export type AgentId = keyof typeof AGENTS;
+
+/** The demo has one agent you can be. The others are there for Priya to compare. */
+export const DEMO_AGENT: AgentId = "daniel";

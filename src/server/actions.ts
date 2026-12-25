@@ -5,13 +5,13 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { recordAction } from "@/db/record";
 import { addLead, createWorkspace, resetWorkspace } from "@/db/workspaces";
-import { AGENTS } from "@/domain/agents";
+import { AGENTS, DEMO_AGENT } from "@/domain/agents";
 import type { SellerSafeFacts } from "@/domain/draft";
 import type { Actor } from "@/domain/events";
 import { isLive } from "@/domain/stages";
 import { writeDraft, type Draft } from "./draft";
 import { changeInput, draftInput, inputProblems, leadInput } from "./input";
-import { DEMO_AGENT, getDeals, getSession, rememberRole, rememberWorkspace } from "./session";
+import { getDeals, getSession, rememberRole, rememberWorkspace } from "./session";
 
 export type Outcome = { ok: true; id?: string } | { ok: false; problems: Record<string, string> };
 
@@ -21,6 +21,7 @@ const SIGNED_OUT = "This demo has expired. Go back to the start to open a new on
 export async function openDemo(role: Actor): Promise<void> {
   if (!(await getSession())) {
     const workspace = await createWorkspace(await getDb(), new Date());
+    if (!workspace) redirect("/?full=1");
     await rememberWorkspace(workspace.token);
   }
   await rememberRole(role);

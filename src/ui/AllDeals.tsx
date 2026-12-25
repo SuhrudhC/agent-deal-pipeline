@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AGENTS, type AgentId } from "@/domain/agents";
 import type { Day } from "@/domain/calendar";
 import { LIVE_STAGES, STAGE_LABEL, type Stage } from "@/domain/stages";
 import type { DealView } from "@/view/deal";
@@ -11,15 +12,30 @@ import { PlainRow } from "./DealRowItem";
 type Chip = "attention" | "closing";
 const SECTIONS: Stage[] = [...LIVE_STAGES, "closed", "fell_apart"];
 
-export function AllDeals({ deals, today }: { deals: DealView[]; today: Day }) {
+/** `everyone` is Priya's version: names on each row and a filter by agent. */
+export function AllDeals({
+  deals,
+  today,
+  everyone,
+  start,
+}: {
+  deals: DealView[];
+  today: Day;
+  everyone: boolean;
+  start: { stage: Stage | ""; agent: AgentId | "" };
+}) {
   const [search, setSearch] = useState("");
   const [chip, setChip] = useState<Chip | null>(null);
-  const [stage, setStage] = useState<Stage | "">("");
+  const [stage, setStage] = useState<Stage | "">(start.stage);
+  const [agent, setAgent] = useState<AgentId | "">(start.agent);
 
   const wanted = search.trim().toLowerCase();
+  const digits = /^[\d\s()+.-]{4,}$/.test(wanted) ? wanted.replace(/\D/g, "") : null;
   const found = deals.filter(
     (deal) =>
-      [deal.address, deal.seller, deal.place, deal.phone].some((text) => text.toLowerCase().includes(wanted)) &&
+      ([deal.address, deal.seller, deal.place, deal.phone].some((text) => text.toLowerCase().includes(wanted)) ||
+        (digits !== null && deal.phone.replace(/\D/g, "").includes(digits))) &&
+      (agent === "" || deal.agent === agent) &&
       (chip !== "attention" || deal.reasons.length > 0) &&
       (chip !== "closing" || isClosingWithin(deal, today, 7)) &&
       (stage === "" || deal.facts.stage === stage),
@@ -27,7 +43,7 @@ export function AllDeals({ deals, today }: { deals: DealView[]; today: Day }) {
   const toggle = (value: Chip) => setChip(chip === value ? null : value);
   const detail = (deal: DealView) =>
     [
-      deal.seller,
+      everyone ? deal.agentName : deal.seller,
       deal.value.amount > 0 ? `${dollars(deal.value.amount)} ${deal.value.basis}` : "price not known",
       deal.reasons[0]?.text,
     ]
@@ -51,6 +67,16 @@ export function AllDeals({ deals, today }: { deals: DealView[]; today: Day }) {
           <button aria-pressed={chip === "closing"} onClick={() => toggle("closing")}>
             Closing this week
           </button>
+          {everyone && (
+            <select aria-label="Agent" value={agent} onChange={(event) => setAgent(event.target.value as AgentId | "")}>
+              <option value="">Any agent</option>
+              {Object.entries(AGENTS).map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          )}
           <select aria-label="Stage" value={stage} onChange={(event) => setStage(event.target.value as Stage | "")}>
             <option value="">Any stage</option>
             {SECTIONS.map((value) => (

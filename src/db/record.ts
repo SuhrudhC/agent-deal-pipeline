@@ -27,6 +27,9 @@ export type RecordResult =
   | { status: "stale" }
   | { status: "not_found" };
 
+/** Far more than a real deal needs. Stops one visitor from filling the database. */
+const MAX_HISTORY = 300;
+
 /** The only way a deal changes: lock it, check the rules, append the event, update the row. */
 export function recordAction(db: Db, request: RecordRequest): Promise<RecordResult> {
   const { workspaceId, dealId, actionId, action, actor, today } = request;
@@ -51,6 +54,10 @@ export function recordAction(db: Db, request: RecordRequest): Promise<RecordResu
     }
     // A note cannot conflict with anything, so it is never refused for being late.
     if (request.version !== deal.version && action.type !== "noted") return { status: "stale" };
+
+    if (history.length >= MAX_HISTORY) {
+      return { status: "refused", problems: { form: "This deal's history is full. Reset the demo to go on." } };
+    }
 
     const events = history.map((row) => row.event);
     const problems = actionProblems(events, action, actor, today);

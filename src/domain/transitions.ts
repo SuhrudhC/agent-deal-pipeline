@@ -54,9 +54,6 @@ export function moveProblems(deal: DealFacts, move: MoveRequest, today: Day): Mo
   return problems;
 }
 
-export const canMove = (deal: DealFacts, move: MoveRequest, today: Day) =>
-  Object.keys(moveProblems(deal, move, today)).length === 0;
-
 function closeProblems(deal: DealFacts, move: MoveRequest): MoveProblems {
   if (deal.stage !== "under_contract") return { to: "Only a deal under contract can close." };
   return move.funded ? {} : { funded: "Confirm the money has arrived." };
@@ -112,7 +109,7 @@ function entryProblems(
     else if (closingOn < today) problems.closingOn = "Closing cannot be in the past.";
   }
   const step = nextStepProblem(
-    { waitedSinceContact: deal.waitedSinceContact, closingOn: to === "under_contract" ? closingOn : null },
+    { waitedSinceContact: isLive(deal.stage) && deal.waitedSinceContact, closingOn: to === "under_contract" ? closingOn : null },
     nextStep,
     today,
     move.nextStep !== undefined,
@@ -131,7 +128,7 @@ export function nextStepProblem(
   if (!step?.what.trim()) return "Set the next step and a date.";
   if (step.due < today) return "The next step needs a date from today on.";
   const closingAhead = deal.closingOn !== null && deal.closingOn >= today;
-  if (closingAhead && step.due > deal.closingOn!) return "The next step is after closing.";
+  if (closingAhead && step.due > deal.closingOn!) return "The next step is after closing. Pick an earlier date.";
   if (step.waiting && isNew) {
     if (deal.waitedSinceContact) return "You already waited once since you last spoke. Set a call.";
     if (step.due > addDays(today, MAX_WAIT_DAYS)) return "Waiting can run 7 days at most.";

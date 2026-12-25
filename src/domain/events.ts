@@ -122,12 +122,11 @@ function planNext(deal: DealFacts, nextStep: NextStep): DealFacts {
 function applyMove(deal: DealFacts, event: Extract<DealEvent, { type: "moved" }>): DealFacts {
   const moved: DealFacts = {
     ...deal,
+    ...contractTerms(deal, event),
     stage: event.to,
     stageSince: event.on,
     keepUntil: null,
     offerPrice: event.offerPrice ?? deal.offerPrice,
-    agreedPrice: event.agreedPrice ?? deal.agreedPrice,
-    closingOn: event.closingOn ?? deal.closingOn,
     fellApart: null,
   };
   if (event.to === "fell_apart") {
@@ -148,6 +147,23 @@ function applyMove(deal: DealFacts, event: Extract<DealEvent, { type: "moved" }>
   const reopened = deal.stage === "fell_apart" ? startAfresh(planned, event.on) : planned;
   if (event.to !== "under_contract" || !reopened.closingOn) return reopened;
   return { ...reopened, contractItems: suggestedItems(event.on, reopened.closingOn) };
+}
+
+/** Only signing sets contract terms, and going back to talking tears them up. */
+function contractTerms(
+  deal: DealFacts,
+  event: Extract<DealEvent, { type: "moved" }>,
+): Pick<DealFacts, "agreedPrice" | "closingOn" | "contractItems"> {
+  const { agreedPrice, closingOn, contractItems } = deal;
+  if (event.to === "under_contract") {
+    return {
+      agreedPrice: event.agreedPrice ?? agreedPrice,
+      closingOn: event.closingOn ?? closingOn,
+      contractItems,
+    };
+  }
+  if (isLive(event.to)) return { agreedPrice: null, closingOn: null, contractItems: [] };
+  return { agreedPrice, closingOn, contractItems };
 }
 
 /** A reopened deal is not blamed for silence, misses or pushes from before it fell apart. */

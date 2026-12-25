@@ -37,7 +37,7 @@ export async function writeDraft(
       maxRetries: 0,
       abortSignal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    const problems = draftProblems(text, facts);
+    const problems = draftProblems(text, facts, true);
     if (problems.length === 0) return { text: text.trim(), source: "ai" };
     console.warn("AI draft rejected", problems);
   } catch (error) {

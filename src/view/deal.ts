@@ -29,7 +29,7 @@ export interface DealView {
   reasons: AttentionReason[];
   handledToday: boolean;
   /** Null once a deal has ended. */
-  silence: { days: number; limit: number; waiting: boolean } | null;
+  silence: { days: number; limit: number } | null;
   value: { amount: number; basis: ValueBasis };
   /** Seq of the latest action this person could undo. */
   undoable: number | null;
@@ -54,11 +54,7 @@ export function viewDeal(row: DealRow, role: Actor, today: Day): DealView {
     reasons: attentionFor(facts, today),
     handledToday: isHandledToday(facts, today),
     silence: isLive(facts.stage)
-      ? {
-          days: quietDays(facts, today),
-          limit: quietLimit(facts, facts.stage, today),
-          waiting: facts.nextStep?.waiting === true && facts.nextStep.due >= today,
-        }
+      ? { days: quietDays(facts, today), limit: quietLimit(facts, facts.stage, today) }
       : null,
     value: dealValue(facts),
     undoable: canUndo ? latest.seq : null,

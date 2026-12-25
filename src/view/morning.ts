@@ -1,9 +1,13 @@
 import { ATTENTION_ORDER } from "@/domain/attention";
 import { daysBetween, type Day } from "@/domain/calendar";
+import { isLive } from "@/domain/stages";
 import type { DealView } from "./deal";
 
 export interface Morning {
+  /** Live deals that need a hand. */
   toDo: DealView[];
+  /** Ended deals Daniel asked to be reminded about. */
+  checkBack: DealView[];
   handled: DealView[];
   closingThisWeek: DealView[];
 }
@@ -16,7 +20,8 @@ export function morning(deals: readonly DealView[], today: Day): Morning {
     .filter((deal) => deal.reasons.length > 0)
     .toSorted((a, b) => rank(a) - rank(b) || (b.silence?.days ?? 0) - (a.silence?.days ?? 0));
   return {
-    toDo: flagged.filter((deal) => !deal.handledToday),
+    toDo: flagged.filter((deal) => isLive(deal.facts.stage) && !deal.handledToday),
+    checkBack: flagged.filter((deal) => !isLive(deal.facts.stage)),
     handled: deals.filter((deal) => deal.handledToday),
     closingThisWeek: deals
       .filter((deal) => isClosingWithin(deal, today, 7))

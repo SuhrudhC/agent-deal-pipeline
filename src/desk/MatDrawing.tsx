@@ -3,7 +3,10 @@ import { TABLE, depthOf, laneCentre, limitEdge, placeDeals, tableEdge, type MatD
 
 /** The same mat, drawn flat. Used on phones, while the 3D loads, and where WebGL is missing. */
 export function MatDrawing({ deals }: { deals: MatDeal[] }) {
-  const { matLeft, matRight, matTop, blockWidth: w, blockDepth: d } = TABLE;
+  const { blockWidth: w, blockDepth: d } = TABLE;
+  const matLeft = -5.6;
+  const matRight = 5.2;
+  const matTop = -5.2;
   const bottom = tableEdge + 0.7;
   const right = matRight - matLeft;
   const past = deals.filter((deal) => deal.days > deal.limit).length;

@@ -15,7 +15,7 @@ export function DemoMenu({ sharePath, seededDaysAgo }: { sharePath: string; seed
   };
   return (
     <details className="demo-menu">
-      <summary>Your demo copy</summary>
+      <summary>Demo copy</summary>
       <div className="demo-panel">
         <p>Only you see this copy. The people and deals are invented.</p>
         {seededDaysAgo > 0 && (
