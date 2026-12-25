@@ -93,3 +93,5 @@ Node 24, Vercel CLI logged in, `gh` logged in, no LLM key in the environment.
 - 2026-12-25: brief read, memory written, plan drafted.
 - 2026-12-25: rubric and real estate reviews folded into plan draft 2. Engineering review still to run. Private repo created.
 - 2026-12-25: engineering review folded into plan draft 3. Skeleton deployed and public. Core rules written.
+- 2026-12-25: product named Slipmat. Daniel, Priya, deal page, search, drafts and the mat all work locally. Tests: `npm test`, `npm run test:e2e`. README, decision log and AI log drafted. Code review and rubric review running.
+- **Next:** fold in the two reviews. Once the owner accepts Neon's terms: `vercel integration add neon` on the free plan, `vercel deploy --prod`, check data survives a redeploy, run the double-tap test against Neon, check whether AI drafts work on the gateway. Then DESIGN.md, final rubric round, export of the AI history.

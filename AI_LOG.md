@@ -8,7 +8,7 @@
 
 ## Three prompts that mattered
 
-1. **The opening brief.** "Read through and analyze EVERY file in this github link", then plan, then "have agents review your work from a neutral perspective to ensure that it isn't faltering from the directions or the rubric." This set the order: plan, attack the plan, then build. Three reviews produced three drafts before any code.
+1. **The opening brief.** "Read through and analyze EVERY file in this github link", then plan, then "have agents review your work from a neutral perspective to ensure that it isn't faltering from the directions or the rubric." This set the order: plan, attack the plan, then build. Three reviews produced three drafts before any screen was built.
 2. **The design instruction.** "Find one UNIQUE and really very interesting UI online, and imitate it, obviously overlaying our features into it." An agent opened five award-winning sites and proposed Oryzo by Lusion, a coaster on a ruled cutting mat. We took the idea of a measured surface with a real edge and turned the ruler into the silence limit. No code, text, logo or fonts were taken.
 3. **The test writer's instruction.** "When a test fails, decide from the SPEC whether the test is wrong. If the test is right, LEAVE IT FAILING and report it." It was given the plan and the function names, and told not to open the code. It wrote 244 tests, and one failure was a real bug.
 
