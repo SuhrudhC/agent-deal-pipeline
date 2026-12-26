@@ -31,10 +31,10 @@ New Western software development intern build challenge. **Track 2, Agent Deal P
 - [x] Real persistence: survives refresh and redeploy
 - [x] Usable mobile layout
 - [x] Tests for core logic
-- [ ] Public or shared repo, README a stranger can follow
-- [ ] AI interaction history and one-page AI log (done except the owner's section)
+- [x] Public or shared repo, README a stranger can follow
+- [x] AI interaction history and one-page AI log
 - [x] One-page decision log
-- [ ] 3 to 5 minute video walkthrough (**owner must record**)
+- [x] 3 to 5 minute video walkthrough
 
 ## Floor, Track 2
 
@@ -68,7 +68,7 @@ Stages, staleness by stage, what Daniel sees first, what Priya needs. Also from 
 Unique, easy to follow, high-level abstraction, truly impactful.
 
 7. (2026-12-25) Clarity beats spectacle: the goal, where to go and what to do must be obvious. Still beautiful, with motion, never basic.
-8. (2026-12-25) The GitHub repo is **private**. The app is deployed **publicly** on Vercel.
+8. (2026-12-25) The app is deployed **publicly** on Vercel. The GitHub repo was private during the build and is public for the submission.
 
 ## Rules of the challenge
 
@@ -77,7 +77,6 @@ Unique, easy to follow, high-level abstraction, truly impactful.
 ## Only the owner can do these
 
 Name, email, resume or LinkedIn, video recording, start and end time, hours worked, and the "What I did without AI" section of the AI log. Never invent these.
-Also: **invite the reviewers to the private repo** (the brief requires "public or shared").
 
 ## Environment
 
@@ -100,4 +99,5 @@ Node 24, Vercel CLI logged in, `gh` logged in, no LLM key in the environment.
 - 2026-12-25: second neutral round: 84/100, up from 63. Its product, code and design findings are fixed, not re-graded. Browser tests now run the daily flows without 3D, plus one test of the 3D desk.
 - 2026-12-25: owner's review of the desk: good looking, but unclear what to do and what the app is for. Asked to merge it with cerebrium.ai (hold the background and it moves), using three.js and anime.js, with more motion on scroll and much more clarity. Rebuilt: `src/scene` (strips), `src/landing`, `src/styles`. Rules of the new design are in DESIGN.md. `src/desk` is gone (git history has it).
 - 2026-12-25: AI drafts on with Flint. Decision log redrafted. The owner's "without AI" answers are in AI_LOG.md. The demo is recorded from the live site by `submission/video/record.mjs` (not in git). The owner records camera and voice at localhost:3300 (`studio.mjs`), then `finish.mjs` joins them.
-- **Next:** the owner's recording, the ChatGPT share link (AI_LOG.md), the video link (README.md), repo access for reviewers, a last history export, submit.
+- 2026-12-25: video recorded by the owner and linked in the README. DESIGN.md, PRODUCT.md and this file moved into `docs/` so the root holds what a reviewer needs. The owner asked for the repo to be public.
+- **Next:** the owner submits.

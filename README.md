@@ -2,9 +2,18 @@
 
 For a real estate agent with thirty live deals, and the manager who has to ask how they are going. It says who to call today, and shows every neglected deal sliding away until somebody does.
 
-**Live URL:** https://agent-deal-pipeline-taupe.vercel.app
 **Track:** 2, Agent Deal Pipeline
-**Video walkthrough:** _to be added by the owner_
+
+## Start here
+
+| | |
+| --- | --- |
+| **Live app** | https://agent-deal-pipeline-taupe.vercel.app (no login) |
+| **Video walkthrough** | [Watch, 4 minutes](https://drive.google.com/file/d/1BPZ0NlWu-UnbPWh0ii6qVf0IqkeVEqin/view?usp=sharing) |
+| **Decision log** | [DECISION_LOG.md](DECISION_LOG.md) |
+| **AI log** | [AI_LOG.md](AI_LOG.md) |
+| **AI interaction history** | [docs/log/ai-history](docs/log/ai-history) |
+| **The rules, and their tests** | [src/domain](src/domain) and [tests/domain](tests/domain) |
 
 ## The problem
 
@@ -58,7 +67,7 @@ Cost at this scale: $0 a month on the free plans of Vercel and Neon.
 Needs Node 22.18 or newer.
 
 ```bash
-git clone https://github.com/SuhrudhC/agent-deal-pipeline.git   # private: ask the owner for access
+git clone https://github.com/SuhrudhC/agent-deal-pipeline.git
 cd agent-deal-pipeline
 npm install
 npm run dev
@@ -89,7 +98,7 @@ npm run test:e2e                                  # twelve flows, desktop and ph
 
 ## AI usage
 
-[AI_LOG.md](AI_LOG.md) is the one-page version. The raw notes, plan drafts and reviews are in [docs/log](docs/log).
+[AI_LOG.md](AI_LOG.md) is the one-page version. The exported AI interaction history is in [docs/log/ai-history](docs/log/ai-history). The raw notes, plan drafts and reviews are in [docs/log](docs/log).
 
 ## Known limitations
 

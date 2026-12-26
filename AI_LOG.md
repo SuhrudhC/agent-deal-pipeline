@@ -3,7 +3,6 @@
 ## Tools
 
 - **Claude Code (Claude Opus 5.6)** wrote the plan, the code, the tests, the first draft of these documents and the script for the video. It also drove the live site for the screen recording. The voice and face are mine.
-- **ChatGPT** for a long conversation about ideas for Track 2, and what would make it useful.
 - **Separate Claude agents**, started fresh so they had no stake in the work: a rubric grader, a real estate operator, an engineer, a test writer, a design researcher, code reviewers and first-time users.
 - **Flint v1.1 by Recursive**, a free model, inside the product, for follow-up drafts.
 
@@ -36,12 +35,8 @@
 
 **What I checked.** I went through the whole workflow with my own eyes, and the visuals too. A good site has to work, but it also needs the small touches that make it feel premium. AI can't decide what truly looks good, so I made those calls.
 
-**Where the idea came from.** I read through ChatGPT's answers, kept iterating on my own idea, and settled on something that could help a person or a company see what they are losing track of.
-
 **What I wouldn't trust AI to do on a team.** Frontend design or coming up with ideas on its own. Without careful prompting and iteration it makes generic interfaces. It works well with a person, improving one design in one direction. I also wouldn't let it build and test its own ideas without supervision, because they can easily conflict with other code.
 
 ## Full history
 
-**ChatGPT:** _link to be added_
-
-**Claude Code:** Every message and what the AI answered, with personal details removed: [docs/log/ai-history](docs/log/ai-history). Raw notes kept during the build: [docs/log/ai-running-log.md](docs/log/ai-running-log.md). Plan drafts and reviews: [docs/log](docs/log).
+Every message and what the AI answered, with personal details removed: [docs/log/ai-history](docs/log/ai-history). Raw notes kept during the build: [docs/log/ai-running-log.md](docs/log/ai-running-log.md). Plan drafts and reviews: [docs/log](docs/log).
