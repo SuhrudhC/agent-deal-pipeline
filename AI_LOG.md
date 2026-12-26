@@ -3,6 +3,7 @@
 ## Tools
 
 - **Claude Code (Claude Opus 5.6)** wrote the plan, the code, the tests, the first draft of these documents and the script for the video. It also drove the live site for the screen recording. The voice and face are mine.
+- **ChatGPT** for one early question about ideas. I couldn't find that chat, so there is no export.
 - **Separate Claude agents**, started fresh so they had no stake in the work: a rubric grader, a real estate operator, an engineer, a test writer, a design researcher, code reviewers and first-time users.
 - **Flint v1.1 by Recursive**, a free model, inside the product, for follow-up drafts.
 
@@ -39,4 +40,4 @@
 
 ## Full history
 
-Every message and what the AI answered, with personal details removed: [docs/log/ai-history](docs/log/ai-history). Raw notes kept during the build: [docs/log/ai-running-log.md](docs/log/ai-running-log.md). Plan drafts and reviews: [docs/log](docs/log).
+The conversation that built the app, with personal details removed: [docs/log/ai-history](docs/log/ai-history). It ends when the app was finished. Later messages about the write-ups, the video and sending this in are left out. Raw notes kept during the build: [docs/log/ai-running-log.md](docs/log/ai-running-log.md). Plan drafts and reviews: [docs/log](docs/log).

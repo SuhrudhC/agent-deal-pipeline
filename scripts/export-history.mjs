@@ -1,9 +1,9 @@
 // Turns Claude Code session logs into a readable transcript, without tool output or personal details.
-// Usage: node scripts/export-history.mjs <session.jsonl> <out.md>
+// Usage: node scripts/export-history.mjs <session.jsonl> <out.md> [stop at this UTC time] [note about where it ends]
 import { readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 
-const [source, target] = process.argv.slice(2);
+const [source, target, until = "9999", ending = ""] = process.argv.slice(2);
 const redact = (text) =>
   text
     .replaceAll(homedir(), "~")
@@ -31,6 +31,7 @@ const out = [];
 for (const line of readFileSync(source, "utf8").split("\n")) {
   if (!line) continue;
   const entry = JSON.parse(line);
+  if (entry.timestamp >= until) continue;
   const message = messageOf(entry);
   if (!message || entry.isMeta || entry.isSidechain || entry.isCompactSummary) continue;
   const { content } = message;
@@ -48,4 +49,4 @@ for (const line of readFileSync(source, "utf8").split("\n")) {
     }
   }
 }
-writeFileSync(target, `# AI interaction history\n\nExported from Claude Code. Tool output is left out and personal details are removed.\n${out.join("\n")}\n`);
+writeFileSync(target, `# AI interaction history\n\nExported from Claude Code. Tool output is left out and personal details are removed.${ending && ` ${ending}`}\n${out.join("\n")}\n`);
